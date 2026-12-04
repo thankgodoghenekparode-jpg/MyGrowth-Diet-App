@@ -26,7 +26,7 @@ class AuthBrandHeader extends StatelessWidget {
         const BrandLogo(size: 68),
         const SizedBox(height: AppSpacing.md),
         Text(
-          'MyGrowth Diet App',
+          'My Growth Diet App',
           style: Theme.of(context).textTheme.headlineSmall
               ?.copyWith(fontWeight: FontWeight.w800),
         ),
@@ -173,7 +173,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           Text(
-            'New to MyGrowth?',
+            'New to My Growth?',
             style: Theme.of(context).textTheme.bodySmall,
           ),
           TextButton(
