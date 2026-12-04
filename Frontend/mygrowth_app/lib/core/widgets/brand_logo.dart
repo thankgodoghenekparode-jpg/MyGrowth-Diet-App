@@ -8,8 +8,11 @@ class BrandLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Image.asset(
-      'assets/images/app_logo.png',
+      isDark
+          ? 'assets/images/app_logo_dark.png'
+          : 'assets/images/app_logo_light.png',
       width: size,
       height: size,
       fit: BoxFit.contain,
