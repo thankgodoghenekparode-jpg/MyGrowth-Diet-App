@@ -81,7 +81,18 @@ class AuthController extends Notifier<AuthState> {
   Future<AppUser?> bootstrapSession() {
     final pending = _bootstrap;
     if (pending != null) return pending;
-    final future = _bootstrapSession();
+    final future = _bootstrapSession().timeout(
+      const Duration(seconds: 20),
+      onTimeout: () {
+        // A storage plugin can fail to complete during startup. Never leave
+        // the router on its loading screen forever when session restore stalls.
+        final current = state;
+        state = current.user == null
+            ? const AuthState(status: AuthStatus.unauthenticated)
+            : current.copyWith(restoring: false, offlineMode: true);
+        return null;
+      },
+    );
     _bootstrap = future;
     return future.whenComplete(() => _bootstrap = null);
   }
@@ -90,6 +101,14 @@ class AuthController extends Notifier<AuthState> {
     final stopwatch = Stopwatch()..start();
     try {
       return await _restoreSession();
+    } catch (_) {
+      // Preference or secure-storage failures should fall back to sign-in,
+      // rather than keeping the app stuck at the startup spinner.
+      final current = state;
+      state = current.user == null
+          ? const AuthState(status: AuthStatus.unauthenticated)
+          : current.copyWith(restoring: false, offlineMode: true);
+      return current.user;
     } finally {
       AppPerformance.log('session_restore', stopwatch.elapsed);
     }
