@@ -159581,7 +159581,7 @@ return null},
 $S:28}
 A.a5U.prototype={
 u(a){var s,r,q=null,p=A.n(a).ok.f
-p=A.o("MyGrowth Diet App",q,q,q,q,p==null?q:p.bF(B.cP),q,q,q)
+p=A.o("My Growth Diet App",q,q,q,q,p==null?q:p.bF(B.cP),q,q,q)
 s=A.n(a).ok.Q
 r=t.p
 s=A.a([B.aaO,B.J,p,B.ff,A.o("Healings Erhuvwuigho Azuike Ministry",q,q,q,q,s==null?q:s.aQ($.P.ay),B.aZ,q,q)],r)
@@ -159663,7 +159663,7 @@ break
 case 6:case 1:return A.j(q,r)
 case 2:return A.i(o.at(-1),r)}})
 return A.k($async$G0,r)},
-u(a){var s=this,r=null,q=t.p,p=A.co(B.jK,A.a([A.o("New to MyGrowth?",r,r,r,r,A.n(a).ok.Q,r,r,r),A.e_(B.bBl,r,r,new A.btt(a),r,r)],q),B.dP,0,0)
+u(a){var s=this,r=null,q=t.p,p=A.co(B.jK,A.a([A.o("New to My Growth?",r,r,r,r,A.n(a).ok.Q,r,r,r),A.e_(B.bBl,r,r,new A.btt(a),r,r)],q),B.dP,0,0)
 return new A.t5("Sign in",new A.EE(A.mH(r,A.K(A.a([A.bu(B.R9,s.x,!0,r,r,"you@example.com",r,B.hy,"Email address",r,1,!1,r,r,B.iZ,!0,r,B.a0,B.Ag,new A.btu()),B.J,A.bu(B.bdZ,s.y,!0,r,r,r,r,r,"Password",r,1,!0,r,new A.btv(s),B.eG,!0,r,B.a0,B.lf,new A.btw()),B.V,new A.dn(B.hH,r,r,A.e_(B.bBi,r,r,new A.btx(a),r,r),r),B.V,A.aG(s.z,!0,r,"Sign in",s.gaSA(),r,B.aR),A.n8(B.kE,r,B.bzV,new A.bty(a),r),B.J,B.bIT],q),B.as,r,B.o,B.q,0,B.w),s.w),r),p,r)}}
 A.btr.prototype={
 $0(){return this.a.z=!0},
