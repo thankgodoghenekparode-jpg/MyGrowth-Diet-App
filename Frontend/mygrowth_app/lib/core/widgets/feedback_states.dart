@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../network/api_client.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
+import 'app_card.dart';
 import 'app_buttons.dart';
 
 /// Friendly empty state with icon, message and optional action.
@@ -96,6 +97,60 @@ class ErrorState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (_needsMonthlyAccess && !compact) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.xl),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 440),
+            child: AppCard(
+              highlight: true,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 68,
+                    height: 68,
+                    decoration: BoxDecoration(
+                      color: AppColors.navy50,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.workspace_premium_rounded,
+                      size: 32,
+                      color: AppColors.navy600,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  Text(
+                    'Subscribe to unlock this content',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context)
+                        .textTheme
+                        .titleMedium
+                        ?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    'A monthly subscription gives you access to the Growth Diet, study materials, programme plans and devotions.',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  AppButton(
+                    label: 'View subscription plans',
+                    icon: Icons.lock_open_rounded,
+                    expand: true,
+                    onPressed: () => context.push('/subscription'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     if (compact) {
       return Padding(
         padding: const EdgeInsets.all(AppSpacing.md),
