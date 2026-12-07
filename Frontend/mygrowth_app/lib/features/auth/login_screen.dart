@@ -23,7 +23,7 @@ class AuthBrandHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        const BrandLogo(size: 68),
+        const BrandLogo(size: 104),
         const SizedBox(height: AppSpacing.md),
         Text(
           'My Growth Diet App',
