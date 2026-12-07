@@ -168,19 +168,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget build(BuildContext context) {
     return AuthScaffold(
       title: 'Sign in',
-      footer: Wrap(
-        alignment: WrapAlignment.center,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          Text(
-            'New to My Growth?',
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-          TextButton(
-            onPressed: () => context.go('/register'),
-            child: const Text('Create an account'),
-          ),
-        ],
+      footer: Center(
+        child: TextButton(
+          onPressed: () => context.go('/register'),
+          child: const Text('Create an Account'),
+        ),
       ),
       child: AutofillGroup(
         child: Form(
