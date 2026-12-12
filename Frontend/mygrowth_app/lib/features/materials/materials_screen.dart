@@ -236,7 +236,7 @@ class _MaterialsList extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final filters = ref.watch(materialsFiltersProvider);
     final async = ref.watch(materialsListProvider(saved));
-    final programmeResources = saved || filters.page > 1
+    final programmeResources = filters.page > 1
         ? const <MaterialItem>[]
         : _filterProgrammeResources(
             ref.watch(programmeLibraryResourcesProvider).value ?? const [],
@@ -246,7 +246,7 @@ class _MaterialsList extends ConsumerWidget {
     return RefreshIndicator(
       onRefresh: () async {
         ref.invalidate(materialsListProvider(saved));
-        if (!saved) ref.invalidate(programmeLibraryResourcesProvider);
+        ref.invalidate(programmeLibraryResourcesProvider);
         await Future<void>.delayed(const Duration(milliseconds: 200));
       },
       child: async.when(
