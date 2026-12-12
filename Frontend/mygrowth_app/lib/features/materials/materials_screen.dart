@@ -236,17 +236,17 @@ class _MaterialsList extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final filters = ref.watch(materialsFiltersProvider);
     final async = ref.watch(materialsListProvider(saved));
-    final assignedLiterature = saved || filters.page > 1
+    final programmeResources = saved || filters.page > 1
         ? const <MaterialItem>[]
-        : _filterAssignedLiterature(
-            ref.watch(assignedLiteratureProvider).value ?? const [],
+        : _filterProgrammeResources(
+            ref.watch(programmeLibraryResourcesProvider).value ?? const [],
             filters,
           );
 
     return RefreshIndicator(
       onRefresh: () async {
         ref.invalidate(materialsListProvider(saved));
-        if (!saved) ref.invalidate(assignedLiteratureProvider);
+        if (!saved) ref.invalidate(programmeLibraryResourcesProvider);
         await Future<void>.delayed(const Duration(milliseconds: 200));
       },
       child: async.when(
@@ -264,7 +264,7 @@ class _MaterialsList extends ConsumerWidget {
           ],
         ),
         data: (result) {
-          if (result.items.isEmpty && assignedLiterature.isEmpty) {
+          if (result.items.isEmpty && programmeResources.isEmpty) {
             return ListView(
               padding: AppSpacing.pagePaddingMobile,
               children: [
@@ -295,10 +295,10 @@ class _MaterialsList extends ConsumerWidget {
               AppSpacing.xl,
             ),
             children: [
-              if (assignedLiterature.isNotEmpty) ...[
+              if (programmeResources.isNotEmpty) ...[
                 SectionHeader(
-                  title: 'Assigned literature',
-                  subtitle: 'Books included in the Growth Diet monthly plans',
+                  title: 'Growth Diet resources',
+                  subtitle: 'Literature, audio, and study guides from the monthly plans',
                   icon: Icons.auto_stories_outlined,
                 ),
                 if (wide)
@@ -306,7 +306,7 @@ class _MaterialsList extends ConsumerWidget {
                     spacing: AppSpacing.sm,
                     runSpacing: AppSpacing.sm,
                     children: [
-                      for (final item in assignedLiterature)
+                      for (final item in programmeResources)
                         SizedBox(
                           width: 360,
                           child: _MaterialCard(item: item, savedTab: saved),
@@ -314,14 +314,14 @@ class _MaterialsList extends ConsumerWidget {
                     ],
                   )
                 else
-                  for (final item in assignedLiterature) ...[
+                  for (final item in programmeResources) ...[
                     _MaterialCard(item: item, savedTab: saved),
                     const SizedBox(height: AppSpacing.xs),
                   ],
                 if (result.items.isNotEmpty)
                   const SizedBox(height: AppSpacing.lg),
               ],
-              if (result.items.isNotEmpty && assignedLiterature.isNotEmpty)
+              if (result.items.isNotEmpty && programmeResources.isNotEmpty)
                 const SectionHeader(
                   title: 'Other study materials',
                   icon: Icons.library_books_outlined,
@@ -362,15 +362,15 @@ class _MaterialsList extends ConsumerWidget {
   }
 }
 
-List<MaterialItem> _filterAssignedLiterature(
+List<MaterialItem> _filterProgrammeResources(
   List<MaterialItem> items,
   MaterialsFilters filters,
 ) {
-  if (filters.category != null && filters.category != 'LITERATURE') {
-    return const [];
-  }
   final query = filters.search.trim().toLowerCase();
   final filtered = items.where((item) {
+    if (filters.category != null && item.category != filters.category) {
+      return false;
+    }
     if (filters.month != null && item.month != filters.month) return false;
     if (query.isEmpty) return true;
     return item.title.toLowerCase().contains(query) ||

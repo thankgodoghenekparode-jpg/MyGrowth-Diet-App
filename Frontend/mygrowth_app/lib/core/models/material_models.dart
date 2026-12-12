@@ -16,7 +16,7 @@ class MaterialItem {
     this.trackCompletion = false,
     this.isCompleted = false,
     this.savedToReadingList = false,
-    this.isAssignedLiterature = false,
+    this.isAssignedProgrammeResource = false,
     this.publishedAt,
     this.createdAt,
   });
@@ -36,7 +36,7 @@ class MaterialItem {
   final bool trackCompletion;
   final bool isCompleted;
   final bool savedToReadingList;
-  final bool isAssignedLiterature;
+  final bool isAssignedProgrammeResource;
   final DateTime? publishedAt;
   final DateTime? createdAt;
 

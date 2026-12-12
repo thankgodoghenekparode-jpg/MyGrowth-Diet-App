@@ -106,23 +106,30 @@ final materialsListProvider = FutureProvider.autoDispose
   },
 );
 
-/// Literature assigned in the published Growth Diet monthly plans. These
-/// references belong in the library even when admins have not uploaded a
-/// separate file record for each title.
-final assignedLiteratureProvider =
+/// Resources assigned in published monthly plans, surfaced without requiring
+/// admins to create a separate library record for every entry.
+final programmeLibraryResourcesProvider =
     FutureProvider.autoDispose<List<MaterialItem>>((ref) async {
   final programme = await ref.watch(currentProgrammeProvider.future);
   if (programme == null) return const [];
 
   final plans = await ref.watch(monthlyPlansProvider(programme.year).future);
   final items = <MaterialItem>[];
+  var index = 0;
+  String nextId() => 'programme-resource-${programme.year}-${index++}';
+  const monthNames = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December',
+  ];
   for (final plan in plans) {
+    final period = '${monthNames[plan.month - 1]} ${programme.year}';
+    final theme = plan.theme?.trim();
+    final themeText = theme == null || theme.isEmpty ? period : theme;
     final lines = plan.literatureList
         ?.split(RegExp(r'\r?\n'))
         .map((line) => line.trim())
         .where((line) => line.isNotEmpty) ??
         const <String>[];
-    var index = 0;
     for (final line in lines) {
       final parts = line.split(RegExp(r'\s+[—–]\s+'));
       final title = parts.first.trim();
@@ -141,20 +148,66 @@ final assignedLiteratureProvider =
           : null;
       items.add(
         MaterialItem(
-          id: 'assigned-lit-${programme.year}-${plan.month}-${index++}',
+          id: nextId(),
           title: title,
           category: 'LITERATURE',
-          description: plan.theme == null
-              ? 'Assigned reading for month ${plan.month}, ${programme.year}.'
-              : 'Assigned reading for ${plan.theme}.',
+          description: 'Assigned reading for $themeText.',
           author: author,
           externalUrl: januaryUrl,
           month: plan.month,
           year: programme.year,
-          isAssignedLiterature: true,
+          isAssignedProgrammeResource: true,
         ),
       );
     }
+
+    final audioLines = plan.audioMessageList
+            ?.split(RegExp(r'\r?\n'))
+            .map((line) => line.trim())
+            .where((line) => line.isNotEmpty) ??
+        const <String>[];
+    for (final line in audioLines) {
+      final title = programme.year == 2027 && plan.month == 1
+          ? line.replaceAll(RegExp(r'\s+by\s+.*$', caseSensitive: false), '').trim()
+          : line;
+      items.add(MaterialItem(
+        id: nextId(),
+        title: title,
+        category: 'AUDIO',
+        description: 'Audio message assigned for $themeText.',
+        author: line.contains(' by ') ? line.split(' by ').last.trim() : null,
+        month: plan.month,
+        year: programme.year,
+        isAssignedProgrammeResource: true,
+      ));
+    }
+
+    void addText(String? value, String title, String category) {
+      final content = value?.trim();
+      if (content == null || content.isEmpty) return;
+      items.add(MaterialItem(
+        id: nextId(),
+        title: title,
+        category: category,
+        description: content,
+        month: plan.month,
+        year: programme.year,
+        isAssignedProgrammeResource: true,
+      ));
+    }
+
+    addText(plan.confession, '$period Confession', 'CONFESSION');
+    addText(plan.bibleReadingGuidance, '$period Bible Reading', 'SCRIPTURE_LINK');
+    addText(plan.prayerFocus, '$period Prayer Focus', 'PRAYER_GUIDE');
+    addText(plan.fastingGuidance, '$period Fasting Guide', 'PRAYER_GUIDE');
+    addText(
+      plan.reflectionQuestions.isEmpty
+          ? null
+          : plan.reflectionQuestions.map((q) => '• $q').join('\n'),
+      '$period Reflection Questions',
+      'STUDY_NOTES',
+    );
+    addText(plan.goalsGuidance, '$period Goals Guide', 'STUDY_NOTES');
   }
   return items;
 });
@@ -163,8 +216,8 @@ final assignedLiteratureProvider =
 final materialDetailProvider =
     FutureProvider.autoDispose.family<MaterialItem?, String>(
   (ref, id) async {
-    if (id.startsWith('assigned-lit-')) {
-      final items = await ref.watch(assignedLiteratureProvider.future);
+    if (id.startsWith('programme-resource-')) {
+      final items = await ref.watch(programmeLibraryResourcesProvider.future);
       for (final item in items) {
         if (item.id == id) return item;
       }

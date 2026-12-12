@@ -294,7 +294,7 @@ class _MaterialDetailViewState extends ConsumerState<_MaterialDetailView> {
                         variant: AppButtonVariant.outlined,
                         onPressed: _openFile,
                       ),
-                    if (!material.isAssignedLiterature) ...[
+                    if (!material.isAssignedProgrammeResource) ...[
                       AppButton(
                         label: material.isCompleted
                             ? 'Mark as not completed'
@@ -323,8 +323,8 @@ class _MaterialDetailViewState extends ConsumerState<_MaterialDetailView> {
                   Padding(
                     padding: const EdgeInsets.only(top: AppSpacing.xs),
                     child: Text(
-                      material.isAssignedLiterature
-                          ? 'This title is assigned in the monthly plan. Contact your ministry administrator if you need access to the book.'
+                      material.isAssignedProgrammeResource
+                          ? 'This resource is assigned in the monthly plan. Contact your ministry administrator if you need access to it.'
                           : 'This material has no attached link or file yet.',
                       style: Theme.of(context).textTheme.labelSmall,
                     ),
