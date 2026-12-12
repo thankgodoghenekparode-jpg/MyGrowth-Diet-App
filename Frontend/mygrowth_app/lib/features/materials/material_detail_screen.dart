@@ -294,34 +294,38 @@ class _MaterialDetailViewState extends ConsumerState<_MaterialDetailView> {
                         variant: AppButtonVariant.outlined,
                         onPressed: _openFile,
                       ),
-                    AppButton(
-                      label: material.isCompleted
-                          ? 'Mark as not completed'
-                          : 'Mark as completed',
-                      icon: material.isCompleted
-                          ? Icons.undo_rounded
-                          : Icons.check_circle_outline_rounded,
-                      busy: _busy,
-                      onPressed: _toggleCompleted,
-                    ),
-                    AppButton(
-                      label: material.savedToReadingList
-                          ? 'Remove from reading list'
-                          : 'Save to reading list',
-                      icon: material.savedToReadingList
-                          ? Icons.bookmark_remove_outlined
-                          : Icons.bookmark_add_outlined,
-                      busy: _busy,
-                      variant: AppButtonVariant.outlined,
-                      onPressed: _toggleSaved,
-                    ),
+                    if (!material.isAssignedLiterature) ...[
+                      AppButton(
+                        label: material.isCompleted
+                            ? 'Mark as not completed'
+                            : 'Mark as completed',
+                        icon: material.isCompleted
+                            ? Icons.undo_rounded
+                            : Icons.check_circle_outline_rounded,
+                        busy: _busy,
+                        onPressed: _toggleCompleted,
+                      ),
+                      AppButton(
+                        label: material.savedToReadingList
+                            ? 'Remove from reading list'
+                            : 'Save to reading list',
+                        icon: material.savedToReadingList
+                            ? Icons.bookmark_remove_outlined
+                            : Icons.bookmark_add_outlined,
+                        busy: _busy,
+                        variant: AppButtonVariant.outlined,
+                        onPressed: _toggleSaved,
+                      ),
+                    ],
                   ],
                 ),
                 if (material.externalUrl == null && !material.isFile)
                   Padding(
                     padding: const EdgeInsets.only(top: AppSpacing.xs),
                     child: Text(
-                      'This material has no attached link or file yet.',
+                      material.isAssignedLiterature
+                          ? 'This title is assigned in the monthly plan. Contact your ministry administrator if you need access to the book.'
+                          : 'This material has no attached link or file yet.',
                       style: Theme.of(context).textTheme.labelSmall,
                     ),
                   ),

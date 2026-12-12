@@ -14,6 +14,7 @@ import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/feedback_states.dart';
 import '../../core/widgets/pagination.dart';
+import '../../core/widgets/section_header.dart';
 import 'materials_providers.dart';
 
 /// Study Materials Library: server-side search, category/month filters,
@@ -235,10 +236,17 @@ class _MaterialsList extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final filters = ref.watch(materialsFiltersProvider);
     final async = ref.watch(materialsListProvider(saved));
+    final assignedLiterature = saved || filters.page > 1
+        ? const <MaterialItem>[]
+        : _filterAssignedLiterature(
+            ref.watch(assignedLiteratureProvider).value ?? const [],
+            filters,
+          );
 
     return RefreshIndicator(
       onRefresh: () async {
         ref.invalidate(materialsListProvider(saved));
+        if (!saved) ref.invalidate(assignedLiteratureProvider);
         await Future<void>.delayed(const Duration(milliseconds: 200));
       },
       child: async.when(
@@ -256,7 +264,7 @@ class _MaterialsList extends ConsumerWidget {
           ],
         ),
         data: (result) {
-          if (result.items.isEmpty) {
+          if (result.items.isEmpty && assignedLiterature.isEmpty) {
             return ListView(
               padding: AppSpacing.pagePaddingMobile,
               children: [
@@ -287,6 +295,37 @@ class _MaterialsList extends ConsumerWidget {
               AppSpacing.xl,
             ),
             children: [
+              if (assignedLiterature.isNotEmpty) ...[
+                SectionHeader(
+                  title: 'Assigned literature',
+                  subtitle: 'Books included in the Growth Diet monthly plans',
+                  icon: Icons.auto_stories_outlined,
+                ),
+                if (wide)
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.sm,
+                    children: [
+                      for (final item in assignedLiterature)
+                        SizedBox(
+                          width: 360,
+                          child: _MaterialCard(item: item, savedTab: saved),
+                        ),
+                    ],
+                  )
+                else
+                  for (final item in assignedLiterature) ...[
+                    _MaterialCard(item: item, savedTab: saved),
+                    const SizedBox(height: AppSpacing.xs),
+                  ],
+                if (result.items.isNotEmpty)
+                  const SizedBox(height: AppSpacing.lg),
+              ],
+              if (result.items.isNotEmpty && assignedLiterature.isNotEmpty)
+                const SectionHeader(
+                  title: 'Other study materials',
+                  icon: Icons.library_books_outlined,
+                ),
               if (wide)
                 Wrap(
                   spacing: AppSpacing.sm,
@@ -321,6 +360,32 @@ class _MaterialsList extends ConsumerWidget {
       ),
     );
   }
+}
+
+List<MaterialItem> _filterAssignedLiterature(
+  List<MaterialItem> items,
+  MaterialsFilters filters,
+) {
+  if (filters.category != null && filters.category != 'LITERATURE') {
+    return const [];
+  }
+  final query = filters.search.trim().toLowerCase();
+  final filtered = items.where((item) {
+    if (filters.month != null && item.month != filters.month) return false;
+    if (query.isEmpty) return true;
+    return item.title.toLowerCase().contains(query) ||
+        (item.author?.toLowerCase().contains(query) ?? false) ||
+        (item.description?.toLowerCase().contains(query) ?? false);
+  }).toList();
+  if (filters.sort == 'title') {
+    filtered.sort((a, b) => a.title.compareTo(b.title));
+  } else {
+    filtered.sort((a, b) {
+      final monthOrder = (b.month ?? 0).compareTo(a.month ?? 0);
+      return monthOrder == 0 ? a.title.compareTo(b.title) : monthOrder;
+    });
+  }
+  return filtered;
 }
 
 IconData materialCategoryIcon(String category) {

@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/auth/auth_controller.dart';
+import '../../core/config/app_config.dart';
 import '../../core/models/material_models.dart';
 import '../../core/network/api_client.dart';
 import '../../core/network/provider_cache.dart';
 import '../../core/widgets/pagination.dart';
+import '../programme/programme_providers.dart';
 
 /// Search / filter / sort state for the Study Materials library.
 class MaterialsFilters {
@@ -104,10 +106,70 @@ final materialsListProvider = FutureProvider.autoDispose
   },
 );
 
+/// Literature assigned in the published Growth Diet monthly plans. These
+/// references belong in the library even when admins have not uploaded a
+/// separate file record for each title.
+final assignedLiteratureProvider =
+    FutureProvider.autoDispose<List<MaterialItem>>((ref) async {
+  final programme = await ref.watch(currentProgrammeProvider.future);
+  if (programme == null) return const [];
+
+  final plans = await ref.watch(monthlyPlansProvider(programme.year).future);
+  final items = <MaterialItem>[];
+  for (final plan in plans) {
+    final lines = plan.literatureList
+        ?.split(RegExp(r'\r?\n'))
+        .map((line) => line.trim())
+        .where((line) => line.isNotEmpty) ??
+        const <String>[];
+    var index = 0;
+    for (final line in lines) {
+      final parts = line.split(RegExp(r'\s+[—–]\s+'));
+      final title = parts.first.trim();
+      if (title.isEmpty) continue;
+      final author = parts.length > 1
+          ? parts.skip(1).join(' — ').trim()
+          : null;
+      final januaryUrl = programme.year == 2027 && plan.month == 1
+          ? switch (title.toLowerCase()) {
+              'plans, purposes & pursuits' =>
+                '${AppConfig.libraryContentBaseUrl}/2027-01/plans-purposes-pursuits.pdf',
+              'atomic habits' =>
+                '${AppConfig.libraryContentBaseUrl}/2027-01/atomic-habits.epub',
+              _ => null,
+            }
+          : null;
+      items.add(
+        MaterialItem(
+          id: 'assigned-lit-${programme.year}-${plan.month}-${index++}',
+          title: title,
+          category: 'LITERATURE',
+          description: plan.theme == null
+              ? 'Assigned reading for month ${plan.month}, ${programme.year}.'
+              : 'Assigned reading for ${plan.theme}.',
+          author: author,
+          externalUrl: januaryUrl,
+          month: plan.month,
+          year: programme.year,
+          isAssignedLiterature: true,
+        ),
+      );
+    }
+  }
+  return items;
+});
+
 /// A single material for the detail screen.
 final materialDetailProvider =
     FutureProvider.autoDispose.family<MaterialItem?, String>(
   (ref, id) async {
+    if (id.startsWith('assigned-lit-')) {
+      final items = await ref.watch(assignedLiteratureProvider.future);
+      for (final item in items) {
+        if (item.id == id) return item;
+      }
+      return null;
+    }
     final client = ref.watch(apiClientProvider);
     final data = await client.get('/materials/$id');
     if (data is Map<String, dynamic>) return MaterialItem.fromJson(data);
