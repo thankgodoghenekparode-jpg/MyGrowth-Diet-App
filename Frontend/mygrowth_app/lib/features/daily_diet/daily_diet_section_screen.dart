@@ -373,12 +373,12 @@ class _IntroCard extends StatelessWidget {
             Text(section.description!, style: theme.textTheme.bodySmall),
           ],
           if (introBody != null &&
-              !isDeclarations &&
-              section.key != 'prayer' &&
-              section.key != 'scripture_reading' &&
-              section.key != 'literature_reading' &&
-              section.key != 'proverbs_reading' &&
-              section.key != 'audio_message') ...[
+              (isDeclarations ||
+                  (section.key != 'prayer' &&
+                      section.key != 'scripture_reading' &&
+                      section.key != 'literature_reading' &&
+                      section.key != 'proverbs_reading' &&
+                      section.key != 'audio_message'))) ...[
             const SizedBox(height: AppSpacing.sm),
             Text(
               isDeclarations

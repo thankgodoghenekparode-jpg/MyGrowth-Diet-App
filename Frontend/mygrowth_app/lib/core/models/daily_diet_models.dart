@@ -443,6 +443,9 @@ class DailyDietSection {
 
   /// A one-line summary shown on the hub tile.
   String get preview {
+    if (key == 'declarations' && dayContent?.body?.trim().isNotEmpty == true) {
+      return dayContent!.body!;
+    }
     if (key == 'proverbs_reading' && content != null) {
       final date = DateTime.tryParse(content!.date);
       if (date != null) return 'Proverbs ${date.day}';
