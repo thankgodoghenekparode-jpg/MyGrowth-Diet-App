@@ -517,10 +517,19 @@ class _AdminDashboardBodyState extends ConsumerState<_AdminDashboardBody> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         metricGrid(context, [
-          StatTile(
-            label: 'Total members',
-            value: statOrDash(totalMembers),
-            icon: Icons.people_outline_rounded,
+          Semantics(
+            button: true,
+            label: 'Total members. Opens member profiles.',
+            child: InkWell(
+              borderRadius: AppSpacing.cardRadius,
+              onTap: () => context.go('/admin/members'),
+              child: StatTile(
+                label: 'Total members',
+                caption: 'Tap to view member profiles',
+                value: statOrDash(totalMembers),
+                icon: Icons.people_outline_rounded,
+              ),
+            ),
           ),
           StatTile(
             label: 'Active members',

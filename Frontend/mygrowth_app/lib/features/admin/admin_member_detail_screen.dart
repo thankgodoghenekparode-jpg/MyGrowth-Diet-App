@@ -173,7 +173,11 @@ class _MemberDetailBodyState extends ConsumerState<_MemberDetailBody> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          InitialsAvatar(name: member.name, size: 56),
+          InitialsAvatar(
+            name: member.name,
+            avatarUrl: member.avatarUrl,
+            size: 56,
+          ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
@@ -194,6 +198,13 @@ class _MemberDetailBodyState extends ConsumerState<_MemberDetailBody> {
                   Text(member.phone!,
                       style: Theme.of(context).textTheme.bodySmall),
                 ],
+                const SizedBox(height: 2),
+                Text(
+                  member.lastActiveAt == null
+                      ? 'Never logged in'
+                      : 'Last login ${fmtDate(member.lastActiveAt)}',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
                 const SizedBox(height: AppSpacing.xs),
                 Wrap(
                   spacing: AppSpacing.xs,

@@ -27,15 +27,21 @@ usersRouter.get(
       search: searchQuery,
       status: z.enum(['PENDING', 'ACTIVE', 'SUSPENDED', 'DEACTIVATED']).optional(),
       role: z.enum(['MEMBER', 'ADMIN', 'MAIN_ADMIN']).optional(),
-      sort: z.enum(['newest', 'oldest', 'name', 'email']).default('newest'),
+      loggedIn: z.enum(['true', 'false']).optional(),
+      sort: z
+        .enum(['newest', 'oldest', 'name', 'email', 'lastLogin'])
+        .default('newest'),
     }),
   }),
   asyncHandler(async (req, res) => {
-    const { page, pageSize, search, status, role, sort } = req.valid.query;
+    const { page, pageSize, search, status, role, loggedIn, sort } =
+      req.valid.query;
     const where = {};
     if (status) where.status = status;
     if (role) where.role = role;
     else where.role = 'MEMBER';
+    if (loggedIn === 'true') where.lastLoginAt = { not: null };
+    if (loggedIn === 'false') where.lastLoginAt = null;
     if (search) {
       where.OR = [
         { firstName: { contains: search, mode: 'insensitive' } },
@@ -51,7 +57,9 @@ usersRouter.get(
           ? { firstName: 'asc' }
           : sort === 'email'
             ? { email: 'asc' }
-            : { createdAt: 'desc' };
+            : sort === 'lastLogin'
+              ? { lastLoginAt: 'desc' }
+              : { createdAt: 'desc' };
 
     const result = await paginate(prisma.user, {
       where,

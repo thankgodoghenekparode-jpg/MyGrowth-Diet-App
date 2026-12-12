@@ -79,6 +79,7 @@ typedef AdminMembersQuery = ({
   String search,
   String status,
   String role,
+  bool loggedInOnly,
 });
 
 final adminMembersProvider = FutureProvider.autoDispose
@@ -91,6 +92,8 @@ final adminMembersProvider = FutureProvider.autoDispose
       if (q.search.isNotEmpty) 'search': q.search,
       if (q.status.isNotEmpty) 'status': q.status,
       if (q.role.isNotEmpty) 'role': q.role,
+      if (q.loggedInOnly) 'loggedIn': 'true',
+      if (q.loggedInOnly) 'sort': 'lastLogin',
     });
     return pagedFrom(data, AdminMember.fromJson);
   },

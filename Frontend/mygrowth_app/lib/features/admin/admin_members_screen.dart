@@ -37,6 +37,7 @@ class _MembersBodyState extends ConsumerState<_MembersBody> {
   String _search = '';
   String _status = '';
   String _role = '';
+  bool _loggedInOnly = false;
 
   void _setFilter(void Function() apply) {
     setState(() {
@@ -55,6 +56,7 @@ class _MembersBodyState extends ConsumerState<_MembersBody> {
       search: _search,
       status: _status,
       role: _role,
+      loggedInOnly: _loggedInOnly,
     );
     final result = ref.watch(adminMembersProvider(query));
     final compact = Breakpoints.isCompact(context);
@@ -120,6 +122,23 @@ class _MembersBodyState extends ConsumerState<_MembersBody> {
                     ),
                   ],
                 ),
+                const SizedBox(height: AppSpacing.sm),
+                AppDropdown<bool>(
+                  label: 'Login activity',
+                  value: _loggedInOnly,
+                  items: const [
+                    DropdownMenuItem<bool>(
+                      value: false,
+                      child: Text('All members'),
+                    ),
+                    DropdownMenuItem<bool>(
+                      value: true,
+                      child: Text('Logged in before'),
+                    ),
+                  ],
+                  onChanged: (value) =>
+                      _setFilter(() => _loggedInOnly = value ?? false),
+                ),
               ],
             ),
           ),
@@ -138,12 +157,16 @@ class _MembersBodyState extends ConsumerState<_MembersBody> {
                   child: EmptyState(
                     icon: Icons.people_outline_rounded,
                     title: 'No members found',
-                    message: _search.isEmpty && _status.isEmpty && _role.isEmpty
+                    message: _search.isEmpty &&
+                            _status.isEmpty &&
+                            _role.isEmpty &&
+                            !_loggedInOnly
                         ? 'Members will appear here once they register.'
                         : 'No members match the current search and filters.',
                     actionLabel: _search.isEmpty &&
                             _status.isEmpty &&
-                            _role.isEmpty
+                            _role.isEmpty &&
+                            !_loggedInOnly
                         ? 'Refresh'
                         : 'Clear filters',
                     onAction: () {
@@ -151,6 +174,7 @@ class _MembersBodyState extends ConsumerState<_MembersBody> {
                         _search = '';
                         _status = '';
                         _role = '';
+                        _loggedInOnly = false;
                         _page = 1;
                       });
                       ref.invalidate(adminMembersProvider(query));
@@ -205,7 +229,7 @@ class _MemberCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          InitialsAvatar(name: member.name),
+          InitialsAvatar(name: member.name, avatarUrl: member.avatarUrl),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Column(
@@ -249,7 +273,9 @@ class _MemberCard extends StatelessWidget {
                       small: true,
                     ),
                     Text(
-                      'Joined ${fmtDate(member.createdAt)}',
+                      member.lastActiveAt == null
+                          ? 'Never logged in'
+                          : 'Last login ${fmtDate(member.lastActiveAt)}',
                       style: Theme.of(context).textTheme.labelSmall,
                     ),
                   ],

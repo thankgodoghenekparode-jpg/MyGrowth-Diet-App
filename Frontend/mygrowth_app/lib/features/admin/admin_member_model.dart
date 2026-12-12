@@ -14,6 +14,7 @@ class AdminMember {
     this.phone,
     this.createdAt,
     this.lastActiveAt,
+    this.avatarUrl,
     this.adminAccessActive = false,
   });
 
@@ -25,6 +26,7 @@ class AdminMember {
   final String? phone;
   final DateTime? createdAt;
   final DateTime? lastActiveAt;
+  final String? avatarUrl;
   final bool adminAccessActive;
 
   bool get isAdminAccount => role == 'ADMIN' || role == 'MAIN_ADMIN';
@@ -64,9 +66,10 @@ class AdminMember {
           : strOf(json['phone'] ?? profile?['phone']),
       createdAt:
           dateOf(json['createdAt'] ?? json['joinedAt'] ?? json['registeredAt']),
-      lastActiveAt: dateOf(
-        json['lastActiveAt'] ?? json['lastLoginAt'] ?? json['updatedAt'],
-      ),
+      lastActiveAt: dateOf(json['lastLoginAt'] ?? json['lastActiveAt']),
+      avatarUrl: strOf(json['avatarUrl'], '').isEmpty
+          ? null
+          : strOf(json['avatarUrl']),
       adminAccessActive:
           json['adminAccessActive'] == true || access.toUpperCase() == 'ACTIVE',
     );

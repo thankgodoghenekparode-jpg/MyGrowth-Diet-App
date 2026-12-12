@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
+import '../../core/config/app_config.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_badge.dart';
@@ -338,28 +339,47 @@ Widget metricGrid(BuildContext context, List<Widget> children) {
 
 /// Circular initials avatar used across admin member and report views.
 class InitialsAvatar extends StatelessWidget {
-  const InitialsAvatar({super.key, required this.name, this.size = 40});
+  const InitialsAvatar({
+    super.key,
+    required this.name,
+    this.avatarUrl,
+    this.size = 40,
+  });
 
   final String name;
+  final String? avatarUrl;
   final double size;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    Widget initials() => Container(
+          width: size,
+          height: size,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: AppColors.navy100,
+            shape: BoxShape.circle,
+            border: Border.all(color: AppColors.borderStrong),
+          ),
+          child: Text(
+            initialsFor(name),
+            style: TextStyle(
+              fontSize: size * 0.36,
+              fontWeight: FontWeight.w700,
+              color: AppColors.navy800,
+            ),
+          ),
+        );
+    final url = avatarUrl;
+    if (url == null || url.isEmpty) return initials();
+    return SizedBox(
       width: size,
       height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: AppColors.navy100,
-        shape: BoxShape.circle,
-        border: Border.all(color: AppColors.borderStrong),
-      ),
-      child: Text(
-        initialsFor(name),
-        style: TextStyle(
-          fontSize: size * 0.36,
-          fontWeight: FontWeight.w700,
-          color: AppColors.navy800,
+      child: ClipOval(
+        child: Image.network(
+          AppConfig.resolveUrl(url),
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => initials(),
         ),
       ),
     );
