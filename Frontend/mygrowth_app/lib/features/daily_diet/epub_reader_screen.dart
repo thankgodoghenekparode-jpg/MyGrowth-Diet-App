@@ -212,13 +212,14 @@ class _EpubReaderScreenState extends State<EpubReaderScreen> {
             children: [
               Text(chapter.title, style: theme.textTheme.headlineSmall),
               const SizedBox(height: 16),
-              for (final paragraph in chapter.paragraphs) ...[
-                SelectableText(
-                  paragraph,
-                  style: theme.textTheme.bodyLarge?.copyWith(height: 1.6),
-                ),
-                const SizedBox(height: 14),
-              ],
+              if (chapter.blocks.isNotEmpty)
+                for (final block in chapter.blocks) _buildBlock(theme, block)
+              else
+                for (final paragraph in chapter.paragraphs)
+                  _buildBlock(
+                    theme,
+                    EpubBlock(type: EpubBlockType.paragraph, text: paragraph),
+                  ),
             ],
           ),
         ),
@@ -261,5 +262,86 @@ class _EpubReaderScreenState extends State<EpubReaderScreen> {
         ),
       ],
     );
+  }
+
+  Widget _buildBlock(ThemeData theme, EpubBlock block) {
+    switch (block.type) {
+      case EpubBlockType.heading:
+        final style = switch (block.level) {
+          1 => theme.textTheme.headlineSmall,
+          2 => theme.textTheme.titleLarge,
+          3 => theme.textTheme.titleMedium,
+          _ => theme.textTheme.titleSmall,
+        };
+        return Padding(
+          padding: const EdgeInsets.only(top: 18, bottom: 8),
+          child: Text(
+            block.text,
+            style: style?.copyWith(fontWeight: FontWeight.w700),
+          ),
+        );
+      case EpubBlockType.quote:
+        return Container(
+          margin: const EdgeInsets.symmetric(vertical: 8),
+          padding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
+          decoration: BoxDecoration(
+            color: AppColors.navy50,
+            border: Border(
+              left: BorderSide(color: AppColors.gold600, width: 3),
+            ),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: SelectableText(
+            block.text,
+            style: theme.textTheme.bodyLarge?.copyWith(
+              height: 1.65,
+              fontStyle: FontStyle.italic,
+            ),
+          ),
+        );
+      case EpubBlockType.listItem:
+        return Padding(
+          padding: const EdgeInsets.only(left: 8, bottom: 8),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('•  '),
+              Expanded(
+                child: SelectableText(
+                  block.text,
+                  style: theme.textTheme.bodyLarge?.copyWith(height: 1.65),
+                ),
+              ),
+            ],
+          ),
+        );
+      case EpubBlockType.image:
+        final bytes = block.imageBytes;
+        if (bytes == null) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 520),
+              child: Image.memory(
+                bytes,
+                fit: BoxFit.contain,
+                semanticLabel: block.altText,
+                errorBuilder: (_, __, ___) => block.altText == null
+                    ? const SizedBox.shrink()
+                    : Text(block.altText!),
+              ),
+            ),
+          ),
+        );
+      case EpubBlockType.paragraph:
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 14),
+          child: SelectableText(
+            block.text,
+            style: theme.textTheme.bodyLarge?.copyWith(height: 1.7),
+          ),
+        );
+    }
   }
 }

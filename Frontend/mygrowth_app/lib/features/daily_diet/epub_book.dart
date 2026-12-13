@@ -6,12 +6,35 @@ import 'package:xml/xml.dart';
 
 /// A single readable section of an EPUB, in spine (book) order.
 class EpubChapter {
-  const EpubChapter({required this.title, required this.paragraphs});
+  const EpubChapter({
+    required this.title,
+    required this.paragraphs,
+    this.blocks = const [],
+  });
 
   final String title;
   final List<String> paragraphs;
+  final List<EpubBlock> blocks;
 
-  bool get isEmpty => paragraphs.isEmpty;
+  bool get isEmpty => blocks.isEmpty && paragraphs.isEmpty;
+}
+
+enum EpubBlockType { heading, paragraph, quote, listItem, image }
+
+class EpubBlock {
+  const EpubBlock({
+    required this.type,
+    this.text = '',
+    this.level = 0,
+    this.imageBytes,
+    this.altText,
+  });
+
+  final EpubBlockType type;
+  final String text;
+  final int level;
+  final Uint8List? imageBytes;
+  final String? altText;
 }
 
 /// The readable contents of an EPUB file.
@@ -34,12 +57,12 @@ class EpubParseException implements Exception {
   String toString() => 'EpubParseException: $message';
 }
 
-/// Parses an EPUB archive into ordered, plain-text chapters.
+/// Parses an EPUB archive into ordered, formatted chapter content.
 ///
 /// This deliberately avoids a WebView/epub.js: those render a blank page for
 /// the programme's EPUB 3 books on the web. Reading the archive directly means
-/// every book's text is available on every platform, with no iframe, no remote
-/// script and no same-origin/CORS dependency.
+/// chapter text and images are available on every platform, with no iframe, no
+/// remote script and no same-origin/CORS dependency.
 EpubBook parseEpub(Uint8List bytes) {
   final Archive archive;
   try {
@@ -112,18 +135,24 @@ EpubBook parseEpub(Uint8List bytes) {
         ? item.path
         : _findFile(files, item.path);
     if (path == null) continue;
-    final paragraphs = _htmlToParagraphs(_decode(files[path]!));
-    if (paragraphs.isEmpty) continue;
+    final parsed = _htmlToBlocks(_decode(files[path]!), path, files);
+    if (parsed.blocks.isEmpty) continue;
 
-    // The first short line is the chapter heading; keep it as the title only,
-    // not duplicated in the body text.
-    var title = 'Chapter ${index + 1}';
-    final body = List<String>.from(paragraphs);
-    if (body.first.length <= 90) {
-      title = body.removeAt(0);
-    }
-    if (body.isEmpty) body.add(title);
-    chapters.add(EpubChapter(title: title, paragraphs: body));
+    final headings = parsed.blocks
+        .where((block) => block.type == EpubBlockType.heading)
+        .toList();
+    final firstHeading = headings.isEmpty ? null : headings.first;
+    final title =
+        firstHeading?.text ?? parsed.documentTitle ?? 'Chapter ${index + 1}';
+    final body = List<EpubBlock>.from(parsed.blocks);
+    if (firstHeading != null) body.remove(firstHeading);
+    final paragraphs = body
+        .where((block) => block.text.isNotEmpty)
+        .map((block) => block.text)
+        .toList();
+    chapters.add(
+      EpubChapter(title: title, paragraphs: paragraphs, blocks: body),
+    );
   }
 
   if (chapters.isEmpty) {
@@ -175,6 +204,121 @@ String? _metadataText(XmlDocument opf, String localName) {
   }
   return null;
 }
+
+class _ParsedXhtml {
+  const _ParsedXhtml({required this.blocks, this.documentTitle});
+
+  final List<EpubBlock> blocks;
+  final String? documentTitle;
+}
+
+_ParsedXhtml _htmlToBlocks(
+  String html,
+  String chapterPath,
+  Map<String, List<int>> files,
+) {
+  try {
+    final document = XmlDocument.parse(html);
+    final titleNodes = document.findAllElements('title').toList();
+    final documentTitle = titleNodes.isEmpty
+        ? null
+        : titleNodes.first.innerText.trim();
+    final blocks = <EpubBlock>[];
+    final bodyElements = document.findAllElements('body').toList();
+    final body = bodyElements.isEmpty ? null : bodyElements.first;
+    if (body == null) return const _ParsedXhtml(blocks: []);
+
+    void visit(XmlNode node) {
+      if (node is XmlText) {
+        final text = _cleanText(node.value);
+        if (text.isNotEmpty) {
+          blocks.add(EpubBlock(type: EpubBlockType.paragraph, text: text));
+        }
+        return;
+      }
+      if (node is! XmlElement) return;
+      final name = node.name.local.toLowerCase();
+      if (const {'script', 'style', 'nav', 'head'}.contains(name)) return;
+
+      if (name == 'img') {
+        final source = node.getAttribute('src');
+        if (source == null || source.isEmpty) return;
+        final imagePath = _resolve(_directoryOf(chapterPath), source);
+        final resolvedPath = files.containsKey(imagePath)
+            ? imagePath
+            : _findFile(files, imagePath);
+        if (resolvedPath != null) {
+          blocks.add(
+            EpubBlock(
+              type: EpubBlockType.image,
+              imageBytes: Uint8List.fromList(files[resolvedPath]!),
+              altText: node.getAttribute('alt'),
+            ),
+          );
+        }
+        return;
+      }
+
+      final headingMatch = RegExp(r'^h([1-6])$').firstMatch(name);
+      final blockType = headingMatch != null
+          ? EpubBlockType.heading
+          : switch (name) {
+              'p' => EpubBlockType.paragraph,
+              'blockquote' => EpubBlockType.quote,
+              'li' => EpubBlockType.listItem,
+              _ => null,
+            };
+      if (blockType != null) {
+        final text = _cleanText(_inlineText(node));
+        if (text.isNotEmpty) {
+          blocks.add(
+            EpubBlock(
+              type: blockType,
+              text: text,
+              level: headingMatch == null
+                  ? 0
+                  : int.parse(headingMatch.group(1)!),
+            ),
+          );
+        }
+        // Images inside paragraphs/captions are uncommon, but keep them too.
+        for (final child in node.children.whereType<XmlElement>().where(
+          (child) => child.name.local.toLowerCase() == 'img',
+        )) {
+          visit(child);
+        }
+        return;
+      }
+      for (final child in node.children) {
+        visit(child);
+      }
+    }
+
+    for (final child in body.children) {
+      visit(child);
+    }
+    final cleanTitle = documentTitle == null || documentTitle.isEmpty
+        ? null
+        : documentTitle;
+    return _ParsedXhtml(blocks: blocks, documentTitle: cleanTitle);
+  } on Object {
+    // Keep older or malformed EPUB XHTML readable through the tolerant parser.
+    return _ParsedXhtml(
+      blocks: _htmlToParagraphs(html)
+          .map((text) => EpubBlock(type: EpubBlockType.paragraph, text: text))
+          .toList(),
+    );
+  }
+}
+
+String _inlineText(XmlNode node) {
+  if (node is XmlText) return node.value;
+  if (node is! XmlElement) return '';
+  if (node.name.local.toLowerCase() == 'br') return ' ';
+  return node.children.map(_inlineText).join();
+}
+
+String _cleanText(String text) => text.replaceAll(RegExp(r'\s+'), ' ').trim();
 
 /// Converts an XHTML chapter into readable paragraphs.
 List<String> _htmlToParagraphs(String html) {
@@ -284,10 +428,16 @@ String _directoryOf(String path) {
 }
 
 String _resolve(String base, String href) {
-  final cleanHref = Uri.parse(href).path;
-  if (href.startsWith('/')) return _normalizePath(cleanHref);
-  if (base.isEmpty) return _normalizePath(cleanHref);
-  return _normalizePath('$base/$cleanHref');
+  final uri = Uri.parse(href);
+  if (uri.hasScheme) return '';
+  final cleanHref = uri.path;
+  final combined = href.startsWith('/') || base.isEmpty
+      ? cleanHref
+      : '$base/$cleanHref';
+  final normalized = Uri.parse(
+    combined.startsWith('/') ? combined : '/$combined',
+  ).normalizePath().path;
+  return _normalizePath(normalized);
 }
 
 String? _findFile(Map<String, List<int>> files, String path) {
