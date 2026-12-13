@@ -384,7 +384,7 @@ class _IntroCard extends StatelessWidget {
               isDeclarations
                   ? 'Daily declaration'
                   : switch (section.key) {
-                      'bible_study' => 'Study content',
+                      'bible_study' => 'Study Content',
                       'literature_reading' => 'Reading content',
                       'scripture_reading' => 'Reading guidance',
                       _ => 'Content',
@@ -517,7 +517,7 @@ class _TextBlock extends StatelessWidget {
             section.key == 'bible_study') ...[
           const SizedBox(height: AppSpacing.md),
           Text(
-            'Month theme',
+            'Month Theme',
             style: theme.textTheme.labelSmall?.copyWith(
               color: AppColors.inkMuted,
               letterSpacing: 0.6,

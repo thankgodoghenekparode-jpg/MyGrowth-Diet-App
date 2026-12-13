@@ -446,7 +446,7 @@ class DailyDietSection {
       : label;
 
   String? get displayDescription => key == 'bible_study'
-      ? 'This month\'s Bible study teaching note.'
+      ? 'This Month\'s Bible Study Teaching Note.'
       : description;
 
   /// A one-line summary shown on the hub tile.

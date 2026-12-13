@@ -470,7 +470,7 @@ class _MonthlyCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Monthly focus',
+            'Monthly Focus',
             style: theme.textTheme.labelSmall?.copyWith(
               color: AppColors.inkMuted,
               letterSpacing: 0.6,

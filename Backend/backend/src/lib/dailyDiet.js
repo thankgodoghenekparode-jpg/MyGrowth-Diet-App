@@ -60,7 +60,7 @@ export const DEFAULT_DAILY_DIET_SECTIONS = [
     label: 'Bible Study Teaching Note',
     behaviour: 'TEXT',
     sortOrder: 3,
-    description: "This month's Bible study teaching note.",
+    description: "This Month's Bible Study Teaching Note.",
   },
   {
     key: DAILY_DIET_SECTION_KEYS.LITERATURE,
