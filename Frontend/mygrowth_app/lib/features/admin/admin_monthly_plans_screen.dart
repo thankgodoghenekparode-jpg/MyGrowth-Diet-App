@@ -148,7 +148,7 @@ class _MonthlyPlansBodyState extends ConsumerState<_MonthlyPlansBody> {
 }
 
 const _monthFieldLabels = <(String, String Function(MonthlyPlan))>[
-  ('Theme / study topic', _themeOf),
+  ('Theme / Bible Study Teaching Note', _themeOf),
   ('Prayer focus', _prayerOf),
   ('Bible reading guidance', _bibleOf),
   ('Literature list', _literatureOf),
@@ -497,7 +497,7 @@ class _MonthlyPlanSheetState extends ConsumerState<_MonthlyPlanSheet> {
     final body = <String, dynamic>{
       'year': widget.year,
       'month': widget.month,
-      'theme': _text('Theme / study topic'),
+      'theme': _text('Theme / Bible Study Teaching Note'),
       'prayerFocus': _text('Prayer focus'),
       'bibleReadingGuidance': _text('Bible reading guidance'),
       'literatureList': _itemsFrom(_text('Literature list')),

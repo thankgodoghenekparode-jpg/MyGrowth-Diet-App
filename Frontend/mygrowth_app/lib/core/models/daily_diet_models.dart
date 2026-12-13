@@ -441,6 +441,14 @@ class DailyDietSection {
 
   bool get isCompleted => completion?.isCompleted ?? false;
 
+  String get displayLabel => key == 'bible_study'
+      ? 'Bible Study Teaching Note'
+      : label;
+
+  String? get displayDescription => key == 'bible_study'
+      ? 'This month\'s Bible study teaching note.'
+      : description;
+
   /// A one-line summary shown on the hub tile.
   String get preview {
     if (key == 'declarations' && dayContent?.body?.trim().isNotEmpty == true) {

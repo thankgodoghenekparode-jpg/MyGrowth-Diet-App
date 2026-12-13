@@ -343,7 +343,7 @@ class _IntroCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      section.label,
+                      section.displayLabel,
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                         color: AppColors.ink,
@@ -368,9 +368,9 @@ class _IntroCard extends StatelessWidget {
               ),
             ],
           ),
-          if (section.description != null) ...[
+          if (section.displayDescription != null) ...[
             const SizedBox(height: AppSpacing.sm),
-            Text(section.description!, style: theme.textTheme.bodySmall),
+            Text(section.displayDescription!, style: theme.textTheme.bodySmall),
           ],
           if (introBody != null &&
               (isDeclarations ||
@@ -509,7 +509,7 @@ class _TextBlock extends StatelessWidget {
         if (content?.topic != null) ...[
           _HighlightCard(
             icon: Icons.history_edu_rounded,
-            label: 'Study topic',
+            label: 'Bible Study Teaching Note',
             value: content!.topic!,
           ),
         ],

@@ -453,7 +453,7 @@ class _ProgressCard extends StatelessWidget {
   }
 }
 
-/// The month's Bible study topic and link to its teaching.
+/// The month's Bible study teaching note and link to its teaching.
 class _MonthlyCard extends StatelessWidget {
   const _MonthlyCard({required this.plan, required this.onTap});
 
@@ -599,7 +599,7 @@ class _SectionTileState extends ConsumerState<_SectionTile> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    section.label,
+                    section.displayLabel,
                     style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w700,
                       color: done ? AppColors.inkSecondary : AppColors.ink,

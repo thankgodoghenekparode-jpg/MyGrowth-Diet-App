@@ -91,7 +91,7 @@ export function buildDailyDietContent(months) {
       },
     });
 
-    // Bible study topic with its teachings.
+    // Bible study teaching note and its teachings.
     const teachings = [
       `Read and meditate on ${month.bibleReadingGuidance}.`,
       month.prayerFocus,

@@ -392,7 +392,7 @@ async function seedDefinitions() {
 /**
  * Create the Daily Diet structure for a programme and fill each section with
  * its content: the 2027 Scripture reading plan day by day, and the weekly /
- * monthly prayer direction, Bible study topic, fasting guidance, literature,
+ * monthly prayer direction, Bible study teaching note, fasting guidance, literature,
  * audio messages, declarations and report prompts taken from the ministry's
  * own monthly plans.
  */

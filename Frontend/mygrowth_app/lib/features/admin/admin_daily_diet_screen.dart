@@ -288,7 +288,7 @@ class _StructureTab extends ConsumerWidget {
             year: year,
             id: section.id,
             key: section.key,
-            label: section.label,
+            label: section.displayLabel,
             behaviour: section.behaviour,
             enabled: enabled,
           );
@@ -348,7 +348,7 @@ class _SectionCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  section.label,
+                  section.displayLabel,
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,
                     color: AppColors.ink,
@@ -860,7 +860,7 @@ class _ContentRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  section.label,
+                  section.displayLabel,
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,
                     color: AppColors.ink,
@@ -1042,7 +1042,7 @@ class _ContentEditorSheetState extends ConsumerState<_ContentEditorSheet> {
 
     setState(() {
       _scope = scope;
-      _titleController.text = row?.title ?? section.label;
+      _titleController.text = row?.title ?? section.displayLabel;
       _bodyController.text = row?.body ?? '';
       _durationController.text = row?.durationTargetMinutes?.toString() ?? '';
       _urlController.text = row?.externalUrl ?? '';
@@ -1165,7 +1165,7 @@ class _ContentEditorSheetState extends ConsumerState<_ContentEditorSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                section.label,
+                section.displayLabel,
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
@@ -1532,7 +1532,7 @@ const _detailTextFields = <String, List<({String key, String label})>>{
     (key: 'proverb', label: 'Proverb'),
   ],
   'bible_study': [
-    (key: 'topic', label: 'Study topic'),
+    (key: 'topic', label: 'Bible Study Teaching Note'),
   ],
 };
 

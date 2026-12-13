@@ -57,10 +57,10 @@ export const DEFAULT_DAILY_DIET_SECTIONS = [
   },
   {
     key: DAILY_DIET_SECTION_KEYS.BIBLE_STUDY,
-    label: 'Bible study topics',
+    label: 'Bible Study Teaching Note',
     behaviour: 'TEXT',
     sortOrder: 3,
-    description: "The month's Bible study topic with its teachings.",
+    description: "This month's Bible study teaching note.",
   },
   {
     key: DAILY_DIET_SECTION_KEYS.LITERATURE,
