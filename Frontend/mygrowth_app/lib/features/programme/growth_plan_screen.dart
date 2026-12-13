@@ -143,7 +143,7 @@ class _GrowthPlanViewState extends ConsumerState<_GrowthPlanView> {
           ),
           const SizedBox(height: AppSpacing.lg),
 
-          const _ProgramReviewSection(),
+          _ProgramReviewSection(year: _year, month: _month),
           const SizedBox(height: AppSpacing.lg),
 
           // ----------------------------------------- month's content
@@ -187,7 +187,7 @@ const _programReviewItems = <_ProgramReviewItem>[
   ),
   _ProgramReviewItem(
     title: 'Daily Affirmation',
-    subtitle: 'Read this year’s affirmation',
+    subtitle: 'Choose a day to read its affirmation',
     icon: Icons.format_quote_outlined,
     affirmation: true,
   ),
@@ -245,14 +245,14 @@ class _ProgramReviewItem {
   final bool affirmation;
 }
 
-class _ProgramReviewSection extends ConsumerWidget {
-  const _ProgramReviewSection();
+class _ProgramReviewSection extends StatelessWidget {
+  const _ProgramReviewSection({required this.year, required this.month});
+
+  final int year;
+  final int month;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final programme = ref.watch(currentProgrammeProvider);
-    final date = DateFormat('yyyy-MM-dd').format(appDateNow());
-    final dailyAffirmation = ref.watch(dailyAffirmationProvider(date));
+  Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -285,28 +285,12 @@ class _ProgramReviewSection extends ConsumerWidget {
                   color: AppColors.brandSurface,
                   onTap: () {
                     if (item.affirmation) {
-                      programme.when(
-                        data: (value) => _showPlanContent(
-                          context,
-                          title: item.title,
-                          text: dailyAffirmation.asData?.value ??
-                              value?.dailyAffirmation ??
-                              'The daily affirmation has not been published yet.',
-                          icon: item.icon,
-                        ),
-                        loading: () => _showPlanContent(
-                          context,
-                          title: item.title,
-                          text: 'Loading the daily affirmation…',
-                          icon: item.icon,
-                        ),
-                        error: (_, _) => _showPlanContent(
-                          context,
-                          title: item.title,
-                          text:
-                              'The daily affirmation is unavailable right now.',
-                          icon: item.icon,
-                        ),
+                      _showDailyAffirmations(
+                        context,
+                        title: item.title,
+                        icon: item.icon,
+                        year: year,
+                        month: month,
                       );
                     } else if (item.route != null) {
                       context.push(item.route!);
@@ -352,6 +336,178 @@ class _ProgramReviewSection extends ConsumerWidget {
           },
         ),
       ],
+    );
+  }
+}
+
+void _showDailyAffirmations(
+  BuildContext context, {
+  required String title,
+  required IconData icon,
+  required int year,
+  required int month,
+}) {
+  showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (_) => _DailyAffirmationsSheet(
+      title: title,
+      icon: icon,
+      year: year,
+      month: month,
+    ),
+  );
+}
+
+class _DailyAffirmationsSheet extends ConsumerStatefulWidget {
+  const _DailyAffirmationsSheet({
+    required this.title,
+    required this.icon,
+    required this.year,
+    required this.month,
+  });
+
+  final String title;
+  final IconData icon;
+  final int year;
+  final int month;
+
+  @override
+  ConsumerState<_DailyAffirmationsSheet> createState() =>
+      _DailyAffirmationsSheetState();
+}
+
+class _DailyAffirmationsSheetState
+    extends ConsumerState<_DailyAffirmationsSheet> {
+  late int _selectedDay;
+
+  @override
+  void initState() {
+    super.initState();
+    final today = appDateNow();
+    _selectedDay = today.year == widget.year && today.month == widget.month
+        ? today.day
+        : 1;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final daysInMonth = DateUtils.getDaysInMonth(widget.year, widget.month);
+    final selectedDate = DateTime(widget.year, widget.month, _selectedDay);
+    final affirmation = ref.watch(
+      dailyAffirmationProvider(DateFormat('yyyy-MM-dd').format(selectedDate)),
+    );
+    final firstWeekday = DateTime(widget.year, widget.month, 1).weekday - 1;
+
+    return SizedBox(
+      height: MediaQuery.sizeOf(context).height * 0.86,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.lg,
+          AppSpacing.md,
+          AppSpacing.lg,
+          AppSpacing.lg,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 36,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppColors.inkMuted.withValues(alpha: 0.35),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            Row(
+              children: [
+                Icon(widget.icon, color: AppColors.navy700),
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  child: Text(
+                    widget.title,
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Close',
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: const Icon(Icons.close),
+                ),
+              ],
+            ),
+            Text(
+              DateFormat('MMMM yyyy')
+                  .format(DateTime(widget.year, widget.month)),
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Row(
+              children: const [
+                for (final day in ['M', 'T', 'W', 'T', 'F', 'S', 'S'])
+                  Expanded(
+                    child: Center(
+                      child: Text(
+                        day,
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: firstWeekday + daysInMonth,
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 7,
+                mainAxisExtent: 40,
+              ),
+              itemBuilder: (context, index) {
+                if (index < firstWeekday) return const SizedBox.shrink();
+                final day = index - firstWeekday + 1;
+                return Padding(
+                  padding: const EdgeInsets.all(2),
+                  child: ChoiceChip(
+                    label: Text('$day'),
+                    selected: day == _selectedDay,
+                    showCheckmark: false,
+                    onSelected: (_) => setState(() => _selectedDay = day),
+                    labelPadding: EdgeInsets.zero,
+                    padding: EdgeInsets.zero,
+                  ),
+                );
+              },
+            ),
+            const Divider(),
+            Text(
+              DateFormat('EEEE, d MMMM').format(selectedDate),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Expanded(
+              child: affirmation.when(
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (_, _) => const Center(
+                  child: Text('The affirmation could not be loaded.'),
+                ),
+                data: (text) => SingleChildScrollView(
+                  child: Text(
+                    text ?? 'No affirmation is available for this day.',
+                    style: Theme.of(context).textTheme.bodyLarge
+                        ?.copyWith(height: 1.6),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
