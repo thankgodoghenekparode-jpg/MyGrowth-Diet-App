@@ -6,9 +6,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 Future<Map<String, String>>? _affirmations;
 
 Future<String?> dailyAffirmationForDate(String date) async {
-  if (!date.startsWith('2027-')) return null;
+  final parsedDate = DateTime.tryParse(date);
+  if (parsedDate == null) return null;
   _affirmations ??= _loadAffirmations();
-  return (await _affirmations!)[date];
+  final monthDay =
+      '${parsedDate.month.toString().padLeft(2, '0')}-'
+      '${parsedDate.day.toString().padLeft(2, '0')}';
+  return (await _affirmations!)[monthDay];
 }
 
 Future<Map<String, String>> _loadAffirmations() async {
@@ -21,7 +25,12 @@ Future<Map<String, String>> _loadAffirmations() async {
     final date = raw['date'];
     final text = raw['text'];
     if (date is String && text is String && text.trim().isNotEmpty) {
-      affirmations[date] = text;
+      final parsedDate = DateTime.tryParse(date);
+      if (parsedDate == null) continue;
+      final monthDay =
+          '${parsedDate.month.toString().padLeft(2, '0')}-'
+          '${parsedDate.day.toString().padLeft(2, '0')}';
+      affirmations[monthDay] = text;
     }
   }
   return affirmations;
