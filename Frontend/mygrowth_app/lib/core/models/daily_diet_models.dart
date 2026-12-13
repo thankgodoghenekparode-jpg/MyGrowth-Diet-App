@@ -740,6 +740,10 @@ class AdminDailyDietSection {
 
   bool get isPublished => status == 'PUBLISHED';
 
+  String get displayLabel => key == 'bible_study'
+      ? 'Bible Study Teaching Note'
+      : label;
+
   factory AdminDailyDietSection.fromJson(Map<String, dynamic> json) {
     final count = json['_count'];
     return AdminDailyDietSection(

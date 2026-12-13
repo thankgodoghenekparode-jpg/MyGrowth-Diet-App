@@ -447,13 +447,13 @@ class _DailyAffirmationsSheetState
             ),
             const SizedBox(height: AppSpacing.sm),
             Row(
-              children: const [
-                for (final day in ['M', 'T', 'W', 'T', 'F', 'S', 'S'])
+              children: [
+                for (final day in const ['M', 'T', 'W', 'T', 'F', 'S', 'S'])
                   Expanded(
                     child: Center(
                       child: Text(
                         day,
-                        style: TextStyle(fontWeight: FontWeight.w600),
+                        style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                     ),
                   ),
