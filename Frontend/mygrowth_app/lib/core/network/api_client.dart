@@ -79,6 +79,8 @@ class ApiClient {
   static const _refreshKey = 'mgdp.refreshToken';
   static const _requestTimeout = Duration(seconds: 15);
   static const _defaultGetRetries = 1;
+  static const _getCacheTtl = Duration(seconds: 30);
+  static const _maxCachedGets = 128;
 
   Future<void> Function()? onSessionExpired;
   Future<void> Function(String accessToken)? onTokensUpdated;
@@ -86,6 +88,9 @@ class ApiClient {
 
   String? _accessToken;
   String? _refreshToken;
+  int _getCacheEpoch = 0;
+  final Map<String, _CachedGet> _getCache = {};
+  final Map<String, Future<dynamic>> _inFlightGets = {};
   bool _refreshing = false;
   Completer<bool?>? _refreshCompleter;
 
@@ -130,6 +135,7 @@ class ApiClient {
     required String accessToken,
     String? refreshToken,
   }) async {
+    _clearGetCache();
     _accessToken = accessToken;
     if (refreshToken != null) _refreshToken = refreshToken;
     try {
@@ -152,6 +158,7 @@ class ApiClient {
   }
 
   Future<void> clearSession() async {
+    _clearGetCache();
     _accessToken = null;
     _refreshToken = null;
     try {
@@ -170,25 +177,62 @@ class ApiClient {
     Map<String, String>? query,
     int maxRetries = _defaultGetRetries,
     Duration? timeout,
-  }) => _send(
-    'GET',
-    path,
-    query: query,
-    maxGetRetries: maxRetries,
-    requestTimeout: timeout,
-  );
+  }) {
+    final uri = _resolve(path, query);
+    final epoch = _getCacheEpoch;
+    final token = _accessToken;
+    final key = '$epoch:${token.hashCode}:$uri';
+    final now = DateTime.now();
+    final cached = _getCache[key];
+    if (cached != null && cached.expiresAt.isAfter(now)) {
+      AppPerformance.log(
+        'api_cache_hit',
+        Duration.zero,
+        detail: 'route=${_safeRoute(path)}',
+      );
+      return Future.value(jsonDecode(cached.json));
+    }
+    if (cached != null) _getCache.remove(key);
 
-  Future<dynamic> post(String path, {Object? body}) =>
-      _send('POST', path, body: body);
+    final pending = _inFlightGets[key];
+    if (pending != null) return pending;
 
-  Future<dynamic> patch(String path, {Object? body}) =>
-      _send('PATCH', path, body: body);
+    final request =
+        _send(
+          'GET',
+          path,
+          query: query,
+          maxGetRetries: maxRetries,
+          requestTimeout: timeout,
+        ).then((data) {
+          if (epoch == _getCacheEpoch && token == _accessToken) {
+            _storeGetCache(key, data);
+          }
+          return data;
+        });
+    _inFlightGets[key] = request;
+    return request.whenComplete(() => _inFlightGets.remove(key));
+  }
 
-  Future<dynamic> put(String path, {Object? body}) =>
-      _send('PUT', path, body: body);
+  Future<dynamic> post(String path, {Object? body}) {
+    _clearGetCache();
+    return _send('POST', path, body: body);
+  }
 
-  Future<dynamic> delete(String path, {Object? body}) =>
-      _send('DELETE', path, body: body);
+  Future<dynamic> patch(String path, {Object? body}) {
+    _clearGetCache();
+    return _send('PATCH', path, body: body);
+  }
+
+  Future<dynamic> put(String path, {Object? body}) {
+    _clearGetCache();
+    return _send('PUT', path, body: body);
+  }
+
+  Future<dynamic> delete(String path, {Object? body}) {
+    _clearGetCache();
+    return _send('DELETE', path, body: body);
+  }
 
   /// Multipart upload of in-memory bytes.
   ///
@@ -204,6 +248,7 @@ class ApiClient {
     Map<String, String> fields = const {},
     void Function(double progress)? onProgress,
   }) async {
+    _clearGetCache();
     onProgress?.call(0);
     final uri = _resolve(path, null);
     // Do not reuse `_headers()` here: it sets `Content-Type: application/json`,
@@ -260,6 +305,23 @@ class ApiClient {
   }
 
   // -------------------------------------------------------------- helpers
+
+  void _clearGetCache() {
+    _getCacheEpoch++;
+    _getCache.clear();
+  }
+
+  void _storeGetCache(String key, dynamic data) {
+    final now = DateTime.now();
+    _getCache.removeWhere((_, value) => !value.expiresAt.isAfter(now));
+    if (_getCache.length >= _maxCachedGets) {
+      _getCache.remove(_getCache.keys.first);
+    }
+    _getCache[key] = _CachedGet(
+      json: jsonEncode(data),
+      expiresAt: now.add(_getCacheTtl),
+    );
+  }
 
   Map<String, String> _headers() => {
     'Content-Type': 'application/json',
@@ -514,4 +576,11 @@ class ApiClient {
   Never _raise(int status, String code, String message, dynamic details) {
     throw ApiException(status, code, message, details: details);
   }
+}
+
+class _CachedGet {
+  const _CachedGet({required this.json, required this.expiresAt});
+
+  final String json;
+  final DateTime expiresAt;
 }
