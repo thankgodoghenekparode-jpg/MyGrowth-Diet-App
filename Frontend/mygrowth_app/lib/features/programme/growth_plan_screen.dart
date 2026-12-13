@@ -168,7 +168,7 @@ const _programReviewItems = <_ProgramReviewItem>[
     route: '/bible-reading',
   ),
   _ProgramReviewItem(
-    title: 'Bible Study Teachings',
+    title: 'Bible Study Teaching Note',
     subtitle: 'Study notes and Bible resources',
     icon: Icons.menu_book_outlined,
     route: '/diet?section=bible_study',
@@ -479,21 +479,21 @@ class _MonthlyPlanContent extends ConsumerWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ------------------------------------------- Bible study teachings
+            // ----------------------------------------- Bible study teaching note
             TitledCard(
               icon: Icons.menu_book_outlined,
-              title: 'Bible Study Teachings',
+              title: 'Bible Study Teaching Note',
               onTap: () => _showPlanContent(
                 context,
-                title: 'Bible Study Teachings',
+                title: 'Bible Study Teaching Note',
                 text: (plan.theme == null || plan.theme!.trim().isEmpty)
-                    ? 'The Bible study teachings for this month are being prepared.'
+                    ? 'The Bible study teaching note for this month is being prepared.'
                     : plan.theme!,
                 icon: Icons.menu_book_outlined,
               ),
               child: Text(
                 (plan.theme == null || plan.theme!.trim().isEmpty)
-                    ? 'The Bible study teachings for this month are being prepared.'
+                    ? 'The Bible study teaching note for this month is being prepared.'
                     : plan.theme!,
                 style: Theme.of(context).textTheme.titleMedium
                     ?.copyWith(height: 1.45),
