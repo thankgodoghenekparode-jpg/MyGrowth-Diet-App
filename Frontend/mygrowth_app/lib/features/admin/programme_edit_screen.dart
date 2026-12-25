@@ -58,6 +58,8 @@ class _ProgrammeEditBodyState extends ConsumerState<_ProgrammeEditBody> {
   bool _saving = false;
   String? _titleError;
   String? _yearError;
+  String? _ministryError;
+  String? _dateError;
 
   bool get _isCreate => widget.programmeId == null;
 
@@ -89,21 +91,34 @@ class _ProgrammeEditBodyState extends ConsumerState<_ProgrammeEditBody> {
   Future<void> _save() async {
     final title = _title.text.trim();
     final year = int.tryParse(_year.text.trim());
+    final ministry = _ministry.text.trim();
     setState(() {
       _titleError = title.isEmpty ? 'A title is required' : null;
       _yearError = (year == null || year < 2000 || year > 2100)
           ? 'Enter a year between 2000 and 2100'
           : null;
+      _ministryError = ministry.isEmpty ? 'A ministry name is required' : null;
+      _dateError = _startDate != null &&
+              _endDate != null &&
+              _endDate!.isBefore(_startDate!)
+          ? 'End date must be on or after the start date'
+          : null;
     });
-    if (_titleError != null || _yearError != null || _saving) return;
+    if (_titleError != null ||
+        _yearError != null ||
+        _ministryError != null ||
+        _dateError != null ||
+        _saving) {
+      return;
+    }
 
     setState(() => _saving = true);
     final body = <String, dynamic>{
       'title': title,
       'year': year,
-      'ministryName': _ministry.text.trim(),
+      'ministry': ministry,
       'description': _description.text.trim(),
-      'prayerFocus': _prayerFocus.text.trim(),
+      'annualPrayerFocus': _prayerFocus.text.trim(),
       'dailyAffirmation': _affirmation.text.trim(),
       'status': _status,
       if (_startDate != null)
@@ -265,6 +280,9 @@ class _ProgrammeEditBodyState extends ConsumerState<_ProgrammeEditBody> {
               AppTextField(
                 label: 'Ministry name',
                 controller: _ministry,
+                required: true,
+                errorText: _ministryError,
+                onChanged: (_) => setState(() => _ministryError = null),
               ),
               const SizedBox(height: fieldGap),
               Wrap(
@@ -278,8 +296,10 @@ class _ProgrammeEditBodyState extends ConsumerState<_ProgrammeEditBody> {
                     child: AppDateField(
                       label: 'Start date',
                       value: _startDate,
-                      onChanged: (value) =>
-                          setState(() => _startDate = value),
+                      onChanged: (value) => setState(() {
+                        _startDate = value;
+                        _dateError = null;
+                      }),
                     ),
                   ),
                   SizedBox(
@@ -289,11 +309,21 @@ class _ProgrammeEditBodyState extends ConsumerState<_ProgrammeEditBody> {
                     child: AppDateField(
                       label: 'End date',
                       value: _endDate,
-                      onChanged: (value) => setState(() => _endDate = value),
+                      onChanged: (value) => setState(() {
+                        _endDate = value;
+                        _dateError = null;
+                      }),
                     ),
                   ),
                 ],
               ),
+              if (_dateError != null) ...[
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  _dateError!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ],
               const SizedBox(height: fieldGap),
               AppTextField(
                 label: 'Description',

@@ -57,6 +57,17 @@ function programmeData(b) {
   return data;
 }
 
+/** Keep the annual programme date range valid for both create and edit. */
+function validateProgrammeDates(b) {
+  if (b.startDate && b.endDate && b.endDate < b.startDate) {
+    throw errors.badRequest(
+      'End date must be on or after the start date',
+      'VALIDATION_ERROR',
+      [{ path: 'endDate', message: 'End date must be on or after the start date' }]
+    );
+  }
+}
+
 contentRouter.get(
   '/programmes',
   validate({ query: paginationQuery.extend({ year: z.coerce.number().int().optional(), status: z.enum(['DRAFT', 'PUBLISHED', 'ARCHIVED']).optional() }) }),
@@ -84,6 +95,7 @@ contentRouter.post(
   validate({ body: programmeBody }),
   asyncHandler(async (req, res) => {
     const b = req.valid.body;
+    validateProgrammeDates(b);
     const ministry = b.ministry ?? b.ministryName;
     if (!ministry) throw errors.badRequest('ministry (or ministryName) is required', 'VALIDATION_ERROR');
     const data = programmeData(b);
@@ -116,6 +128,7 @@ contentRouter.patch(
   '/programmes/:id',
   validate({ params: z.object({ id: uuidSchema }), body: programmeBody.partial() }),
   asyncHandler(async (req, res) => {
+    validateProgrammeDates(req.valid.body);
     const existing = await prisma.programme.findUnique({ where: { id: req.valid.params.id } });
     if (!existing) throw errors.notFound('Programme not found', 'NOT_FOUND');
     const data = programmeData(req.valid.body);
