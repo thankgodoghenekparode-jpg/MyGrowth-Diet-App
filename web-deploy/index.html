@@ -97,11 +97,28 @@
   </script>
   <script>
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      // When a new worker takes control of an already-open app, reload once
+      // so Flutter starts from the matching, freshly cached web bundle.
+      var hadServiceWorkerController = Boolean(navigator.serviceWorker.controller);
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (hadServiceWorkerController) {
+          window.location.reload();
+          return;
+        }
+        hadServiceWorkerController = true;
+      });
+
       window.addEventListener('load', async () => {
         try {
           const workerUrl = new URL('service-worker.js', document.baseURI);
           const exists = await fetch(workerUrl, { method: 'HEAD' });
-          if (exists.ok) await navigator.serviceWorker.register(workerUrl, { scope: new URL('.', document.baseURI).pathname });
+          if (exists.ok) {
+            const registration = await navigator.serviceWorker.register(workerUrl, {
+              scope: new URL('.', document.baseURI).pathname,
+              updateViaCache: 'none',
+            });
+            await registration.update();
+          }
         } catch (_) {
           // The app still runs online when the host does not publish a worker.
         }

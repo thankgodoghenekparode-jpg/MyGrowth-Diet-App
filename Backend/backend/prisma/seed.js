@@ -85,7 +85,6 @@ const MONTHS = [
     fastingGuidance: FASTING,
     literatureList: [
       { title: 'Plans, Purposes & Pursuits', author: 'Kenneth E. Hagin' },
-      { title: 'Atomic Habits', author: 'James Clear' },
     ],
     monthlyConfession:
       'My path is a shining light, and it shines brighter and brighter unto a perfect day. Pro 4vs1',
@@ -191,7 +190,7 @@ const MONTHS = [
     bibleReadingGuidance: '1 Timothy | 2 Timothy | Titus | Ecclesiastes | Proverbs',
     audioMessages: ['The Man in Christ 1–3 by Pastor Healings E. Azuike'],
     fastingGuidance: FASTING,
-    literatureList: [{ title: 'Atomic Habits', author: 'James Clear' }],
+    literatureList: [],
     monthlyConfession:
       'The lines are fallen unto me in pleasant places; yea, I have a goodly heritage. Psalm 16:6',
     reflectionQuestions: STANDARD_REFLECTION_QUESTIONS,
@@ -632,28 +631,6 @@ async function seedDevMemberData(users) {
         data: { goalId: goal.id, value: goal.currentProgress, note: 'Seed sample progress' },
       });
     }
-  }
-
-  // Goal for Daniel.
-  const danielGoal = await prisma.personalGoal.findFirst({
-    where: { userId: daniel.id, title: 'Read "Atomic Habits" before February' },
-  });
-  if (!danielGoal) {
-    await prisma.personalGoal.create({
-      data: {
-        userId: daniel.id,
-        programmeId: programme?.id ?? null,
-        title: 'Read "Atomic Habits" before February',
-        description: 'August literature, started early.',
-        periodType: 'MONTHLY',
-        startDate: new Date(Date.UTC(2027, 0, 1)),
-        targetDate: new Date(Date.UTC(2027, 1, 1)),
-        targetQuantity: 1,
-        unit: 'book',
-        currentProgress: 0,
-        status: 'ACTIVE',
-      },
-    });
   }
 
   // Prayer availability samples.

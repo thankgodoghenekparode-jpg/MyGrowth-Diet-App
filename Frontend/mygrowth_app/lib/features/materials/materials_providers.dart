@@ -134,6 +134,7 @@ final programmeLibraryResourcesProvider =
       final parts = line.split(RegExp(r'\s+[—–]\s+'));
       final title = parts.first.trim();
       if (title.isEmpty) continue;
+      if (title.toLowerCase() == 'atomic habits') continue;
       final author = parts.length > 1
           ? parts.skip(1).join(' — ').trim()
           : null;
@@ -141,8 +142,6 @@ final programmeLibraryResourcesProvider =
           ? switch (title.toLowerCase()) {
               'plans, purposes & pursuits' =>
                 '${AppConfig.libraryContentBaseUrl}/2027-01/plans-purposes-pursuits.pdf',
-              'atomic habits' =>
-                '${AppConfig.libraryContentBaseUrl}/2027-01/atomic-habits.epub',
               _ => null,
             }
           : null;
