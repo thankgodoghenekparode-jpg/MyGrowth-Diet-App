@@ -381,6 +381,7 @@ class _DailyAffirmationsSheet extends ConsumerStatefulWidget {
 class _DailyAffirmationsSheetState
     extends ConsumerState<_DailyAffirmationsSheet> {
   late int _selectedDay;
+  double _horizontalDragDistance = 0;
 
   @override
   void initState() {
@@ -391,6 +392,13 @@ class _DailyAffirmationsSheetState
         : 1;
   }
 
+  void _changeDay(int offset) {
+    final lastDay = DateUtils.getDaysInMonth(widget.year, widget.month);
+    final nextDay = (_selectedDay + offset).clamp(1, lastDay).toInt();
+    if (nextDay == _selectedDay) return;
+    setState(() => _selectedDay = nextDay);
+  }
+
   @override
   Widget build(BuildContext context) {
     final daysInMonth = DateUtils.getDaysInMonth(widget.year, widget.month);
@@ -398,7 +406,6 @@ class _DailyAffirmationsSheetState
     final affirmation = ref.watch(
       dailyAffirmationProvider(DateFormat('yyyy-MM-dd').format(selectedDate)),
     );
-    final firstWeekday = DateTime(widget.year, widget.month, 1).weekday - 1;
 
     return SizedBox(
       height: MediaQuery.sizeOf(context).height * 0.86,
@@ -445,63 +452,80 @@ class _DailyAffirmationsSheetState
                   .format(DateTime(widget.year, widget.month)),
               style: Theme.of(context).textTheme.titleSmall,
             ),
-            const SizedBox(height: AppSpacing.sm),
-            Row(
-              children: [
-                for (final day in const ['M', 'T', 'W', 'T', 'F', 'S', 'S'])
-                  Expanded(
-                    child: Center(
-                      child: Text(
-                        day,
-                        style: const TextStyle(fontWeight: FontWeight.w600),
+            Expanded(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onHorizontalDragStart: (_) => _horizontalDragDistance = 0,
+                onHorizontalDragUpdate: (details) {
+                  _horizontalDragDistance += details.delta.dx;
+                },
+                onHorizontalDragEnd: (details) {
+                  final distance = _horizontalDragDistance;
+                  _horizontalDragDistance = 0;
+                  final velocity = details.primaryVelocity ?? 0;
+                  if (distance < -40 || velocity < -300) {
+                    _changeDay(1);
+                  } else if (distance > 40 || velocity > 300) {
+                    _changeDay(-1);
+                  }
+                },
+                child: Column(
+                  children: [
+                    const SizedBox(height: AppSpacing.xs),
+                    Row(
+                      children: [
+                        IconButton(
+                          tooltip: 'Previous date',
+                          onPressed: _selectedDay > 1
+                              ? () => _changeDay(-1)
+                              : null,
+                          icon: const Icon(Icons.chevron_left_rounded),
+                        ),
+                        Expanded(
+                          child: Column(
+                            children: [
+                              Text(
+                                DateFormat('EEEE, d MMMM').format(selectedDate),
+                                style: Theme.of(context).textTheme.titleMedium,
+                                textAlign: TextAlign.center,
+                              ),
+                              Text(
+                                'Swipe left or right to change date',
+                                style: Theme.of(context).textTheme.labelSmall
+                                    ?.copyWith(color: AppColors.inkMuted),
+                              ),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'Next date',
+                          onPressed: _selectedDay < daysInMonth
+                              ? () => _changeDay(1)
+                              : null,
+                          icon: const Icon(Icons.chevron_right_rounded),
+                        ),
+                      ],
+                    ),
+                    const Divider(),
+                    const SizedBox(height: AppSpacing.sm),
+                    Expanded(
+                      child: affirmation.when(
+                        loading: () => const Center(
+                          child: CircularProgressIndicator(),
+                        ),
+                        error: (_, _) => const Center(
+                          child: Text('The affirmation could not be loaded.'),
+                        ),
+                        data: (text) => SingleChildScrollView(
+                          child: Text(
+                            text ?? 'No affirmation is available for this day.',
+                            style: Theme.of(context).textTheme.bodyLarge
+                                ?.copyWith(height: 1.6),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: firstWeekday + daysInMonth,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 7,
-                mainAxisExtent: 40,
-              ),
-              itemBuilder: (context, index) {
-                if (index < firstWeekday) return const SizedBox.shrink();
-                final day = index - firstWeekday + 1;
-                return Padding(
-                  padding: const EdgeInsets.all(2),
-                  child: ChoiceChip(
-                    label: Text('$day'),
-                    selected: day == _selectedDay,
-                    showCheckmark: false,
-                    onSelected: (_) => setState(() => _selectedDay = day),
-                    labelPadding: EdgeInsets.zero,
-                    padding: EdgeInsets.zero,
-                  ),
-                );
-              },
-            ),
-            const Divider(),
-            Text(
-              DateFormat('EEEE, d MMMM').format(selectedDate),
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Expanded(
-              child: affirmation.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (_, _) => const Center(
-                  child: Text('The affirmation could not be loaded.'),
-                ),
-                data: (text) => SingleChildScrollView(
-                  child: Text(
-                    text ?? 'No affirmation is available for this day.',
-                    style: Theme.of(context).textTheme.bodyLarge
-                        ?.copyWith(height: 1.6),
-                  ),
+                  ],
                 ),
               ),
             ),
@@ -575,7 +599,8 @@ class _ProgrammeOverviewCard extends ConsumerWidget {
                         VerseCard(
                           tone: VerseTone.gold,
                           label: 'Daily Affirmation',
-                          text: dailyAffirmation.asData?.value ??
+                          text:
+                              dailyAffirmation.asData?.value ??
                               programme.dailyAffirmation!,
                           icon: Icons.wb_sunny_outlined,
                         ),
