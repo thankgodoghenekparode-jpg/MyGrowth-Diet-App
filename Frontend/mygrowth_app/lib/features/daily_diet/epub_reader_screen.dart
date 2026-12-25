@@ -36,7 +36,9 @@ class _EpubReaderScreenState extends State<EpubReaderScreen> {
   Object? _error;
   bool _loading = true;
   int _chapterIndex = 0;
-  final ScrollController _scrollController = ScrollController();
+  final PageController _pageController = PageController();
+  int? _swipePointer;
+  Offset? _swipeStart;
 
   @override
   void initState() {
@@ -46,7 +48,7 @@ class _EpubReaderScreenState extends State<EpubReaderScreen> {
 
   @override
   void dispose() {
-    _scrollController.dispose();
+    _pageController.dispose();
     super.dispose();
   }
 
@@ -76,6 +78,7 @@ class _EpubReaderScreenState extends State<EpubReaderScreen> {
         _chapterIndex = 0;
         _loading = false;
       });
+      if (_pageController.hasClients) _pageController.jumpToPage(0);
     } on Object catch (error) {
       if (!mounted) return;
       setState(() {
@@ -89,10 +92,36 @@ class _EpubReaderScreenState extends State<EpubReaderScreen> {
     final book = _book;
     if (book == null) return;
     if (index < 0 || index >= book.chapters.length) return;
-    setState(() => _chapterIndex = index);
-    if (_scrollController.hasClients) {
-      _scrollController.jumpTo(0);
-    }
+    if (!_pageController.hasClients || index == _chapterIndex) return;
+    _pageController.animateToPage(
+      index,
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  void _handlePointerDown(PointerDownEvent event) {
+    if (_swipePointer != null) return;
+    _swipePointer = event.pointer;
+    _swipeStart = event.position;
+  }
+
+  void _handlePointerUp(PointerUpEvent event) {
+    if (event.pointer != _swipePointer) return;
+    final start = _swipeStart;
+    _swipePointer = null;
+    _swipeStart = null;
+    if (start == null) return;
+
+    final delta = event.position - start;
+    if (delta.dx.abs() < 64 || delta.dx.abs() < delta.dy.abs() * 1.25) return;
+    _showChapter(_chapterIndex + (delta.dx < 0 ? 1 : -1));
+  }
+
+  void _handlePointerCancel(PointerCancelEvent event) {
+    if (event.pointer != _swipePointer) return;
+    _swipePointer = null;
+    _swipeStart = null;
   }
 
   void _openTableOfContents() {
@@ -204,25 +233,46 @@ class _EpubReaderScreenState extends State<EpubReaderScreen> {
   }
 
   Widget _buildBook(ThemeData theme, EpubBook book) {
-    final chapter = book.chapters[_chapterIndex];
     return Column(
       children: [
         Expanded(
-          child: ListView(
-            controller: _scrollController,
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
-            children: [
-              Text(chapter.title, style: theme.textTheme.headlineSmall),
-              const SizedBox(height: 16),
-              if (chapter.blocks.isNotEmpty)
-                for (final block in chapter.blocks) _buildBlock(theme, block)
-              else
-                for (final paragraph in chapter.paragraphs)
-                  _buildBlock(
-                    theme,
-                    EpubBlock(type: EpubBlockType.paragraph, text: paragraph),
-                  ),
-            ],
+          child: Listener(
+            onPointerDown: _handlePointerDown,
+            onPointerUp: _handlePointerUp,
+            onPointerCancel: _handlePointerCancel,
+            child: PageView.builder(
+              controller: _pageController,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: book.chapters.length,
+              onPageChanged: (index) {
+                if (_chapterIndex != index) {
+                  setState(() => _chapterIndex = index);
+                }
+              },
+              itemBuilder: (context, index) {
+                final chapter = book.chapters[index];
+                return ListView(
+                  key: PageStorageKey('epub-chapter-$index'),
+                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+                  children: [
+                    Text(chapter.title, style: theme.textTheme.headlineSmall),
+                    const SizedBox(height: 16),
+                    if (chapter.blocks.isNotEmpty)
+                      for (final block in chapter.blocks)
+                        _buildBlock(theme, block)
+                    else
+                      for (final paragraph in chapter.paragraphs)
+                        _buildBlock(
+                          theme,
+                          EpubBlock(
+                            type: EpubBlockType.paragraph,
+                            text: paragraph,
+                          ),
+                        ),
+                  ],
+                );
+              },
+            ),
           ),
         ),
         SafeArea(
@@ -329,7 +379,7 @@ class _EpubReaderScreenState extends State<EpubReaderScreen> {
                 bytes,
                 fit: BoxFit.contain,
                 semanticLabel: block.altText,
-                errorBuilder: (_, __, ___) => block.altText == null
+                errorBuilder: (_, _, _) => block.altText == null
                     ? const SizedBox.shrink()
                     : Text(block.altText!),
               ),

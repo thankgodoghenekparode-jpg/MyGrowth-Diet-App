@@ -30,10 +30,12 @@ Uint8List _buildEpub() {
   <manifest>
     <item id="c1" href="chapter1.xhtml" media-type="application/xhtml+xml"/>
     <item id="c2" href="chapter2.xhtml" media-type="application/xhtml+xml"/>
+    <item id="c3" href="chapter3.xhtml" media-type="application/xhtml+xml"/>
   </manifest>
   <spine>
     <itemref idref="c1"/>
     <itemref idref="c2"/>
+    <itemref idref="c3"/>
   </spine>
 </package>
 ''';
@@ -61,6 +63,17 @@ Uint8List _buildEpub() {
 </html>
 ''';
 
+  const chapter3 = '''
+<?xml version="1.0" encoding="UTF-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head><title>Third</title></head>
+  <body>
+    <h2>The Third Chapter</h2>
+    <p>The third chapter is reachable by swiping left.</p>
+  </body>
+</html>
+''';
+
   ArchiveFile makeFile(String name, String content) {
     final bytes = utf8.encode(content);
     return ArchiveFile(name, bytes.length, bytes);
@@ -71,7 +84,8 @@ Uint8List _buildEpub() {
     ..addFile(makeFile('META-INF/container.xml', container))
     ..addFile(makeFile('OEBPS/content.opf', opf))
     ..addFile(makeFile('OEBPS/chapter1.xhtml', chapter1))
-    ..addFile(makeFile('OEBPS/chapter2.xhtml', chapter2));
+    ..addFile(makeFile('OEBPS/chapter2.xhtml', chapter2))
+    ..addFile(makeFile('OEBPS/chapter3.xhtml', chapter3));
 
   return Uint8List.fromList(ZipEncoder().encode(archive)!);
 }
@@ -82,7 +96,7 @@ void main() {
 
     expect(book.title, 'A Test Book');
     expect(book.author, 'A Test Author');
-    expect(book.chapters, hasLength(2));
+    expect(book.chapters, hasLength(3));
 
     expect(book.chapters[0].title, 'The First Chapter');
     expect(
@@ -99,6 +113,7 @@ void main() {
       book.chapters[1].paragraphs,
       contains('The second chapter has its own readable content.'),
     );
+    expect(book.chapters[2].title, 'The Third Chapter');
   });
 
   test('rejects data that is not an EPUB', () {
@@ -142,7 +157,7 @@ void main() {
       find.text('This is the opening paragraph of the first chapter.'),
       findsOneWidget,
     );
-    expect(find.text('1 / 2'), findsOneWidget);
+    expect(find.text('1 / 3'), findsOneWidget);
 
     final next = find.byTooltip('Next chapter');
     expect(next, findsOneWidget);
@@ -155,7 +170,20 @@ void main() {
       find.text('The second chapter has its own readable content.'),
       findsOneWidget,
     );
-    expect(find.text('2 / 2'), findsOneWidget);
+    expect(find.text('2 / 3'), findsOneWidget);
+
+    await tester.fling(
+      find.text('The second chapter has its own readable content.'),
+      const Offset(-500, 0),
+      1000,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('The Third Chapter'), findsOneWidget);
+    expect(
+      find.text('The third chapter is reachable by swiping left.'),
+      findsOneWidget,
+    );
+    expect(find.text('3 / 3'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Contents'));
     await tester.pumpAndSettle();
@@ -164,6 +192,6 @@ void main() {
 
     expect(find.text('Open book'), findsNothing);
     expect(find.text('The First Chapter'), findsOneWidget);
-    expect(find.text('1 / 2'), findsOneWidget);
+    expect(find.text('1 / 3'), findsOneWidget);
   });
 }
