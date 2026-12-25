@@ -93,7 +93,6 @@ class _EpubReaderScreenState extends State<EpubReaderScreen> {
     if (_scrollController.hasClients) {
       _scrollController.jumpTo(0);
     }
-    Navigator.of(context).maybePop();
   }
 
   void _openTableOfContents() {
@@ -102,7 +101,7 @@ class _EpubReaderScreenState extends State<EpubReaderScreen> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      builder: (context) {
+      builder: (sheetContext) {
         return SafeArea(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -140,7 +139,10 @@ class _EpubReaderScreenState extends State<EpubReaderScreen> {
                         overflow: TextOverflow.ellipsis,
                       ),
                       selected: selected,
-                      onTap: () => _showChapter(index),
+                      onTap: () {
+                        _showChapter(index);
+                        Navigator.of(sheetContext).pop();
+                      },
                     );
                   },
                 ),

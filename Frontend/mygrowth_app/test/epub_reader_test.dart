@@ -114,13 +114,27 @@ void main() {
     final bytes = _buildEpub();
     await tester.pumpWidget(
       MaterialApp(
-        home: EpubReaderScreen(
-          title: 'A Test Book',
-          url: 'https://example.test/book.epub',
-          epubBytes: bytes,
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: FilledButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => EpubReaderScreen(
+                      title: 'A Test Book',
+                      url: 'https://example.test/book.epub',
+                      epubBytes: bytes,
+                    ),
+                  ),
+                ),
+                child: const Text('Open book'),
+              ),
+            ),
+          ),
         ),
       ),
     );
+    await tester.tap(find.text('Open book'));
     await tester.pumpAndSettle();
 
     expect(find.text('The First Chapter'), findsOneWidget);
@@ -135,11 +149,21 @@ void main() {
     await tester.tap(next);
     await tester.pumpAndSettle();
 
+    expect(find.text('Open book'), findsNothing);
     expect(find.text('The Second Chapter'), findsOneWidget);
     expect(
       find.text('The second chapter has its own readable content.'),
       findsOneWidget,
     );
     expect(find.text('2 / 2'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Contents'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('The First Chapter'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Open book'), findsNothing);
+    expect(find.text('The First Chapter'), findsOneWidget);
+    expect(find.text('1 / 2'), findsOneWidget);
   });
 }
