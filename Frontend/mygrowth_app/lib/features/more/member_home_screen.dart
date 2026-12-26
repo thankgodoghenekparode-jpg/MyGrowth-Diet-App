@@ -21,7 +21,7 @@ class MemberHomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(currentUserProvider);
-    final now = appDateNow();
+    final now = appClockNow();
     final displayName = (user?.name ?? '').trim();
     final greeting = now.hour < 12
         ? 'Good morning'
@@ -169,8 +169,7 @@ class _HomeBrandLockup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label:
-          'MyGrowth Diet. LEARN, GROW, BECOME. Your personal journey of faith and growth.',
+      label: 'MyGrowth Diet. LEARN, GROW, BECOME. Your personal journey of faith and growth.',
       child: Row(
         children: [
           SizedBox(
@@ -451,7 +450,11 @@ class _ScriptureCarouselState extends State<_ScriptureCarousel> {
     for (final book in data['books'] as List<dynamic>) {
       final name = (book as Map<String, dynamic>)['name'] as String;
       final chapters = book['chapters'] as List<dynamic>;
-      for (var chapterIndex = 0; chapterIndex < chapters.length; chapterIndex++) {
+      for (
+        var chapterIndex = 0;
+        chapterIndex < chapters.length;
+        chapterIndex++
+      ) {
         final verses = chapters[chapterIndex] as List<dynamic>;
         for (var verseIndex = 0; verseIndex < verses.length; verseIndex++) {
           final text = verses[verseIndex];
