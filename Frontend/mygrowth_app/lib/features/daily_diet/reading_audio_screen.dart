@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 
+import 'browser_audio_fallback_stub.dart'
+    if (dart.library.js_interop) 'browser_audio_fallback_web.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_back_button.dart';
@@ -144,13 +146,15 @@ class _ReadingAudioScreenState extends State<ReadingAudioScreen> {
                   Column(
                     children: [
                       Text(
-                        'This recording could not be loaded. Check your '
-                        'connection and try again.',
+                        'The app player could not load this recording. '
+                        'Try the browser audio controls below.',
                         textAlign: TextAlign.center,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: AppColors.inkMuted,
                         ),
                       ),
+                      const SizedBox(height: AppSpacing.sm),
+                      BrowserAudioFallback(url: widget.url),
                       const SizedBox(height: AppSpacing.sm),
                       FilledButton.icon(
                         onPressed: _loadAudio,
