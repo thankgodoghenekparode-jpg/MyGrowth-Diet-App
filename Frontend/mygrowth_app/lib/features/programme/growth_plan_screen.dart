@@ -204,9 +204,9 @@ const _programReviewItems = <_ProgramReviewItem>[
     route: '/devotion',
   ),
   _ProgramReviewItem(
-    title: 'Declarations',
-    subtitle: 'Today’s declarations and growth activities',
-    icon: Icons.record_voice_over_outlined,
+    title: 'Daily Affirmation in Today’s Diet',
+    subtitle: 'Open today’s affirmation with the daily checklist',
+    icon: Icons.format_quote_outlined,
     route: '/diet?section=declarations',
   ),
   _ProgramReviewItem(
@@ -510,9 +510,8 @@ class _DailyAffirmationsSheetState
                     const SizedBox(height: AppSpacing.sm),
                     Expanded(
                       child: affirmation.when(
-                        loading: () => const Center(
-                          child: CircularProgressIndicator(),
-                        ),
+                        loading: () =>
+                            const Center(child: CircularProgressIndicator()),
                         error: (_, _) => const Center(
                           child: Text('The affirmation could not be loaded.'),
                         ),

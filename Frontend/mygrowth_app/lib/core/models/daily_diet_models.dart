@@ -30,33 +30,33 @@ enum DailyDietBehaviour {
       };
 
   String get label => switch (this) {
-        DailyDietBehaviour.text => 'Reading',
-        DailyDietBehaviour.material => 'Files',
-        DailyDietBehaviour.timer => 'Stopwatch',
-        DailyDietBehaviour.tick => 'Tick',
-        DailyDietBehaviour.report => 'Report',
-        DailyDietBehaviour.partner => 'Prayer room',
-      };
+    DailyDietBehaviour.text => 'Reading',
+    DailyDietBehaviour.material => 'Files',
+    DailyDietBehaviour.timer => 'Stopwatch',
+    DailyDietBehaviour.tick => 'Tick',
+    DailyDietBehaviour.report => 'Report',
+    DailyDietBehaviour.partner => 'Prayer room',
+  };
 
   /// The verb used on the "mark as done" button.
   String get doneLabel => switch (this) {
-        DailyDietBehaviour.text => 'Mark as read',
-        DailyDietBehaviour.material => 'Mark as opened',
-        DailyDietBehaviour.timer => 'Record prayer time',
-        DailyDietBehaviour.tick => 'Mark as fasted',
-        DailyDietBehaviour.report => 'Mark report as done',
-        DailyDietBehaviour.partner => 'Mark as done',
-      };
+    DailyDietBehaviour.text => 'Mark as read',
+    DailyDietBehaviour.material => 'Mark as opened',
+    DailyDietBehaviour.timer => 'Record prayer time',
+    DailyDietBehaviour.tick => 'Mark as fasted',
+    DailyDietBehaviour.report => 'Mark report as done',
+    DailyDietBehaviour.partner => 'Mark as done',
+  };
 
   /// The value the API expects on the wire.
   String get wire => switch (this) {
-        DailyDietBehaviour.text => 'TEXT',
-        DailyDietBehaviour.material => 'MATERIAL',
-        DailyDietBehaviour.timer => 'TIMER',
-        DailyDietBehaviour.tick => 'TICK',
-        DailyDietBehaviour.report => 'REPORT',
-        DailyDietBehaviour.partner => 'PARTNER',
-      };
+    DailyDietBehaviour.text => 'TEXT',
+    DailyDietBehaviour.material => 'MATERIAL',
+    DailyDietBehaviour.timer => 'TIMER',
+    DailyDietBehaviour.tick => 'TICK',
+    DailyDietBehaviour.report => 'REPORT',
+    DailyDietBehaviour.partner => 'PARTNER',
+  };
 }
 
 /// How far a piece of Daily Diet content reaches.
@@ -73,17 +73,17 @@ enum DailyDietScope {
       };
 
   String get label => switch (this) {
-        DailyDietScope.day => 'This day',
-        DailyDietScope.week => 'This week',
-        DailyDietScope.month => 'This month',
-      };
+    DailyDietScope.day => 'This day',
+    DailyDietScope.week => 'This week',
+    DailyDietScope.month => 'This month',
+  };
 
   /// The value the API expects on the wire.
   String get wire => switch (this) {
-        DailyDietScope.day => 'DAY',
-        DailyDietScope.week => 'WEEK',
-        DailyDietScope.month => 'MONTH',
-      };
+    DailyDietScope.day => 'DAY',
+    DailyDietScope.week => 'WEEK',
+    DailyDietScope.month => 'MONTH',
+  };
 }
 
 /// Completion status of a member's tick-off.
@@ -104,21 +104,21 @@ enum DailyDietStatus {
       };
 
   String get label => switch (this) {
-        DailyDietStatus.notStarted => 'Not started',
-        DailyDietStatus.inProgress => 'In progress',
-        DailyDietStatus.completed => 'Completed',
-        DailyDietStatus.skipped => 'Skipped',
-        DailyDietStatus.notApplicable => 'Not applicable',
-      };
+    DailyDietStatus.notStarted => 'Not started',
+    DailyDietStatus.inProgress => 'In progress',
+    DailyDietStatus.completed => 'Completed',
+    DailyDietStatus.skipped => 'Skipped',
+    DailyDietStatus.notApplicable => 'Not applicable',
+  };
 
   /// The value the API expects on the wire.
   String get wire => switch (this) {
-        DailyDietStatus.notStarted => 'NOT_STARTED',
-        DailyDietStatus.inProgress => 'IN_PROGRESS',
-        DailyDietStatus.completed => 'COMPLETED',
-        DailyDietStatus.skipped => 'SKIPPED',
-        DailyDietStatus.notApplicable => 'NOT_APPLICABLE',
-      };
+    DailyDietStatus.notStarted => 'NOT_STARTED',
+    DailyDietStatus.inProgress => 'IN_PROGRESS',
+    DailyDietStatus.completed => 'COMPLETED',
+    DailyDietStatus.skipped => 'SKIPPED',
+    DailyDietStatus.notApplicable => 'NOT_APPLICABLE',
+  };
 }
 
 /// Formats a date as the API expects it (`yyyy-MM-dd`).
@@ -159,8 +159,7 @@ class DailyDietContent {
   final int? durationTargetMinutes;
   final String status;
 
-  bool get hasBody =>
-      body != null && body!.trim().isNotEmpty && body != title;
+  bool get hasBody => body != null && body!.trim().isNotEmpty && body != title;
 
   String? _string(String key) {
     final value = details?[key];
@@ -187,13 +186,11 @@ class DailyDietContent {
   List<Map<String, dynamic>> _mapList(String key) {
     final value = details?[key];
     if (value is List) {
-      return value
-          .map((entry) {
-            if (entry is Map<String, dynamic>) return entry;
-            if (entry is Map) return Map<String, dynamic>.from(entry);
-            return <String, dynamic>{'title': entry.toString()};
-          })
-          .toList();
+      return value.map((entry) {
+        if (entry is Map<String, dynamic>) return entry;
+        if (entry is Map) return Map<String, dynamic>.from(entry);
+        return <String, dynamic>{'title': entry.toString()};
+      }).toList();
     }
     if (value is Map) return [Map<String, dynamic>.from(value)];
     if (value is String && value.trim().isNotEmpty) {
@@ -443,6 +440,8 @@ class DailyDietSection {
 
   String get displayLabel => key == 'bible_study'
       ? 'Bible Study Teaching Note'
+      : key == 'declarations'
+      ? 'Daily Affirmation'
       : label;
 
   String? get displayDescription => key == 'bible_study'
@@ -496,9 +495,9 @@ class DailyDietSection {
           : null,
       materials: rawMaterials is List
           ? rawMaterials
-              .whereType<Map<String, dynamic>>()
-              .map(DailyDietMaterial.fromJson)
-              .toList()
+                .whereType<Map<String, dynamic>>()
+                .map(DailyDietMaterial.fromJson)
+                .toList()
           : const [],
       completion: rawCompletion is Map<String, dynamic>
           ? DailyDietCompletion.fromJson(rawCompletion)
@@ -619,8 +618,8 @@ class DailyDietWeeklyPlan {
           ? null
           : DateTime.tryParse(json['endDate'] as String),
       bibleReading: json['bibleReading'] as String?,
-      prayerDurationTargetMinutes:
-          (json['prayerDurationTargetMinutes'] as num?)?.toInt(),
+      prayerDurationTargetMinutes: (json['prayerDurationTargetMinutes'] as num?)
+          ?.toInt(),
       fastingSchedule: json['fastingSchedule'] as String?,
       keyLessonPrompt: json['keyLessonPrompt'] as String?,
       memoryVerse: json['memoryVerse'] as String?,
@@ -689,9 +688,9 @@ class DailyDietBundle {
           : null,
       sections: rawSections is List
           ? rawSections
-              .whereType<Map<String, dynamic>>()
-              .map(DailyDietSection.fromJson)
-              .toList()
+                .whereType<Map<String, dynamic>>()
+                .map(DailyDietSection.fromJson)
+                .toList()
           : const [],
       progress: rawProgress is Map<String, dynamic>
           ? DailyDietProgress.fromJson(rawProgress)
@@ -740,9 +739,8 @@ class AdminDailyDietSection {
 
   bool get isPublished => status == 'PUBLISHED';
 
-  String get displayLabel => key == 'bible_study'
-      ? 'Bible Study Teaching Note'
-      : label;
+  String get displayLabel =>
+      key == 'bible_study' ? 'Bible Study Teaching Note' : label;
 
   factory AdminDailyDietSection.fromJson(Map<String, dynamic> json) {
     final count = json['_count'];
@@ -759,14 +757,12 @@ class AdminDailyDietSection {
       allowNote: json['allowNote'] as bool? ?? true,
       trackCompletion: json['trackCompletion'] as bool? ?? true,
       status: (json['status'] ?? 'DRAFT') as String,
-      contentCount:
-          count is Map<String, dynamic>
-              ? (count['contents'] as num?)?.toInt() ?? 0
-              : 0,
-      completionCount:
-          count is Map<String, dynamic>
-              ? (count['completions'] as num?)?.toInt() ?? 0
-              : 0,
+      contentCount: count is Map<String, dynamic>
+          ? (count['contents'] as num?)?.toInt() ?? 0
+          : 0,
+      completionCount: count is Map<String, dynamic>
+          ? (count['completions'] as num?)?.toInt() ?? 0
+          : 0,
     );
   }
 }

@@ -93,10 +93,10 @@ export const DEFAULT_DAILY_DIET_SECTIONS = [
   },
   {
     key: DAILY_DIET_SECTION_KEYS.DECLARATIONS,
-    label: 'Declarations',
+    label: 'Daily Affirmation',
     behaviour: 'TEXT',
     sortOrder: 8,
-    description: 'The declarations to make out loud.',
+    description: 'The daily affirmation to read and speak out loud.',
   },
   {
     key: DAILY_DIET_SECTION_KEYS.AUDIO,

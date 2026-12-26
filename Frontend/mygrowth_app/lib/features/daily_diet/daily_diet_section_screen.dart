@@ -351,7 +351,7 @@ class _IntroCard extends StatelessWidget {
                     ),
                     if (isDeclarations)
                       Text(
-                        'Daily declaration',
+                        'Daily Affirmation',
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: AppColors.inkMuted,
                         ),
@@ -382,7 +382,7 @@ class _IntroCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.sm),
             Text(
               isDeclarations
-                  ? 'Daily declaration'
+                  ? 'Daily Affirmation'
                   : switch (section.key) {
                       'bible_study' => 'Study Content',
                       'literature_reading' => 'Reading content',

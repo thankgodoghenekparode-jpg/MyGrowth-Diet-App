@@ -42,10 +42,9 @@ class _AdminDailyDietScreenState extends ConsumerState<AdminDailyDietScreen> {
   Widget build(BuildContext context) {
     final programmesAsync = ref.watch(adminProgrammesProvider);
     final programmes = programmesAsync.value ?? const <AnnualProgramme>[];
-    final year = _year ??
-        (programmes.isNotEmpty
-            ? programmes.first.year
-            : appDateNow().year);
+    final year =
+        _year ??
+        (programmes.isNotEmpty ? programmes.first.year : appDateNow().year);
 
     return DefaultTabController(
       length: 2,
@@ -235,9 +234,7 @@ class _StructureTab extends ConsumerWidget {
               'Members see the sections in this order. Tap a section to rename '
               'it or change how it behaves.',
               textAlign: TextAlign.center,
-              style: Theme.of(context)
-                  .textTheme
-                  .labelSmall
+              style: Theme.of(context).textTheme.labelSmall
                   ?.copyWith(color: AppColors.inkMuted),
             ),
           ],
@@ -261,18 +258,12 @@ class _StructureTab extends ConsumerWidget {
     final moved = order.removeAt(index);
     order.insert(target, moved);
     try {
-      await ref.read(adminDailyDietControllerProvider).reorder(
-            programmeId: programmeId,
-            order: order,
-            year: year,
-          );
+      await ref
+          .read(adminDailyDietControllerProvider)
+          .reorder(programmeId: programmeId, order: order, year: year);
     } catch (error) {
       if (!context.mounted) return;
-      Toast.show(
-        context,
-        message: _messageFor(error),
-        tone: ToastTone.error,
-      );
+      Toast.show(context, message: _messageFor(error), tone: ToastTone.error);
     }
   }
 
@@ -284,7 +275,9 @@ class _StructureTab extends ConsumerWidget {
     required int year,
   }) async {
     try {
-      await ref.read(adminDailyDietControllerProvider).saveSection(
+      await ref
+          .read(adminDailyDietControllerProvider)
+          .saveSection(
             year: year,
             id: section.id,
             key: section.key,
@@ -294,11 +287,7 @@ class _StructureTab extends ConsumerWidget {
           );
     } catch (error) {
       if (!context.mounted) return;
-      Toast.show(
-        context,
-        message: _messageFor(error),
-        tone: ToastTone.error,
-      );
+      Toast.show(context, message: _messageFor(error), tone: ToastTone.error);
     }
   }
 }
@@ -391,10 +380,7 @@ class _SectionCard extends StatelessWidget {
           ),
           Column(
             children: [
-              Switch(
-                value: section.enabled,
-                onChanged: onToggle,
-              ),
+              Switch(value: section.enabled, onChanged: onToggle),
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -459,8 +445,9 @@ class _SectionSheetState extends ConsumerState<_SectionSheet> {
     final existing = widget.existing;
     _keyController = TextEditingController(text: existing?.key ?? '');
     _labelController = TextEditingController(text: existing?.label ?? '');
-    _descriptionController =
-        TextEditingController(text: existing?.description ?? '');
+    _descriptionController = TextEditingController(
+      text: existing?.description ?? '',
+    );
     _behaviour = existing?.behaviour ?? DailyDietBehaviour.text;
   }
 
@@ -495,11 +482,7 @@ class _SectionSheetState extends ConsumerState<_SectionSheet> {
       );
     } catch (error) {
       if (!mounted) return;
-      Toast.show(
-        context,
-        message: _messageFor(error),
-        tone: ToastTone.error,
-      );
+      Toast.show(context, message: _messageFor(error), tone: ToastTone.error);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -524,9 +507,8 @@ class _SectionSheetState extends ConsumerState<_SectionSheet> {
             children: [
               Text(
                 _isNew ? 'Add a section' : 'Edit section',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                style: Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: AppSpacing.md),
               AppTextField(
@@ -536,7 +518,7 @@ class _SectionSheetState extends ConsumerState<_SectionSheet> {
                 enabled: _isNew,
                 helper: _isNew
                     ? 'Lowercase letters, numbers and underscores. It never '
-                        'changes once the section exists.'
+                          'changes once the section exists.'
                     : 'The key cannot be changed.',
                 validator: (value) {
                   final text = (value ?? '').trim();
@@ -552,9 +534,8 @@ class _SectionSheetState extends ConsumerState<_SectionSheet> {
                 label: 'Label',
                 hint: 'Scriptures reading',
                 controller: _labelController,
-                validator: (value) => (value ?? '').trim().isEmpty
-                    ? 'A label is required'
-                    : null,
+                validator: (value) =>
+                    (value ?? '').trim().isEmpty ? 'A label is required' : null,
               ),
               const SizedBox(height: AppSpacing.sm),
               AppTextField(
@@ -616,11 +597,7 @@ class _SectionActions extends ConsumerWidget {
         Toast.show(context, message: done, tone: ToastTone.success);
       } catch (error) {
         if (!context.mounted) return;
-        Toast.show(
-          context,
-          message: _messageFor(error),
-          tone: ToastTone.error,
-        );
+        Toast.show(context, message: _messageFor(error), tone: ToastTone.error);
       }
     }
 
@@ -755,9 +732,8 @@ class _ContentTab extends ConsumerWidget {
                     'written for a week applies to every day of the week, '
                     'and content written for a month applies to every day of '
                     'the month — the closest one wins.',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppColors.inkMuted,
-                        ),
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: AppColors.inkMuted),
                   ),
                   const SizedBox(height: AppSpacing.md),
                   AppButton(
@@ -886,7 +862,9 @@ class _ContentRow extends StatelessWidget {
                     runSpacing: 2,
                     children: [
                       StatusBadge(
-                        label: content.isPublished ? 'Published' : content.status,
+                        label: content.isPublished
+                            ? 'Published'
+                            : content.status,
                         tone: content.isPublished
                             ? AppBadgeTone.success
                             : AppBadgeTone.warning,
@@ -1053,8 +1031,9 @@ class _ContentEditorSheetState extends ConsumerState<_ContentEditorSheet> {
             (details[textFields[i].key]?.toString() ?? '');
       }
       for (var i = 0; i < linesFields.length; i++) {
-        _detailLinesControllers[i].text =
-            _linesToText(details[linesFields[i].key]);
+        _detailLinesControllers[i].text = _linesToText(
+          details[linesFields[i].key],
+        );
       }
     });
   }
@@ -1123,8 +1102,7 @@ class _ContentEditorSheetState extends ConsumerState<_ContentEditorSheet> {
         externalUrl: _urlController.text.trim().isEmpty
             ? null
             : _urlController.text.trim(),
-        durationTargetMinutes:
-            int.tryParse(_durationController.text.trim()),
+        durationTargetMinutes: int.tryParse(_durationController.text.trim()),
         status: publish ? 'PUBLISHED' : 'DRAFT',
       );
       if (!mounted) return;
@@ -1136,11 +1114,7 @@ class _ContentEditorSheetState extends ConsumerState<_ContentEditorSheet> {
       );
     } catch (error) {
       if (!mounted) return;
-      Toast.show(
-        context,
-        message: _messageFor(error),
-        tone: ToastTone.error,
-      );
+      Toast.show(context, message: _messageFor(error), tone: ToastTone.error);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -1171,7 +1145,8 @@ class _ContentEditorSheetState extends ConsumerState<_ContentEditorSheet> {
                 ),
               ),
               Text(
-                DateFormat('d MMMM yyyy').format(DateTime.parse(widget.dateISO)),
+                DateFormat('d MMMM yyyy')
+                    .format(DateTime.parse(widget.dateISO)),
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: AppColors.inkMuted,
                 ),
@@ -1182,10 +1157,7 @@ class _ContentEditorSheetState extends ConsumerState<_ContentEditorSheet> {
                 value: _scope,
                 items: [
                   for (final s in DailyDietScope.values)
-                    DropdownMenuItem(
-                      value: s,
-                      child: Text(s.label),
-                    ),
+                    DropdownMenuItem(value: s, child: Text(s.label)),
                 ],
                 onChanged: (value) {
                   if (value != null) _loadScope(value);
@@ -1202,9 +1174,8 @@ class _ContentEditorSheetState extends ConsumerState<_ContentEditorSheet> {
               AppTextField(
                 label: 'Title',
                 controller: _titleController,
-                validator: (value) => (value ?? '').trim().isEmpty
-                    ? 'A title is required'
-                    : null,
+                validator: (value) =>
+                    (value ?? '').trim().isEmpty ? 'A title is required' : null,
               ),
               const SizedBox(height: AppSpacing.sm),
               AppTextField(
@@ -1215,13 +1186,16 @@ class _ContentEditorSheetState extends ConsumerState<_ContentEditorSheet> {
                   _ => 'Body',
                 },
                 hint: switch (section.key) {
-                  'bible_study' => 'Enter the full study so members can read it here.',
+                  'bible_study' =>
+                    'Enter the full study so members can read it here.',
                   'literature_reading' => 'Add reading text or guidance. Attach files below for longer material.',
-                  'scripture_reading' => 'Add instructions or context for the assigned passages.',
+                  'scripture_reading' =>
+                    'Add instructions or context for the assigned passages.',
                   _ => 'What the member reads or does',
                 },
                 controller: _bodyController,
-                maxLines: section.key == 'bible_study' ||
+                maxLines:
+                    section.key == 'bible_study' ||
                         section.key == 'literature_reading'
                     ? 10
                     : 5,
@@ -1240,7 +1214,8 @@ class _ContentEditorSheetState extends ConsumerState<_ContentEditorSheet> {
                   controller: _detailLinesControllers[i],
                   maxLines: 6,
                 ),
-              ],              if (section.behaviour == DailyDietBehaviour.timer) ...[
+              ],
+              if (section.behaviour == DailyDietBehaviour.timer) ...[
                 const SizedBox(height: AppSpacing.sm),
                 AppTextField(
                   label: 'Prayer duration target (minutes)',
@@ -1342,9 +1317,12 @@ class _MaterialPickerState extends ConsumerState<_MaterialPicker> {
   @override
   Widget build(BuildContext context) {
     final materialsAsync = ref.watch(
-      adminMaterialsProvider(
-        (page: _page, search: _search, status: 'PUBLISHED', category: ''),
-      ),
+      adminMaterialsProvider((
+        page: _page,
+        search: _search,
+        status: 'PUBLISHED',
+        category: '',
+      )),
     );
 
     return AppCard(
@@ -1356,9 +1334,8 @@ class _MaterialPickerState extends ConsumerState<_MaterialPicker> {
               Expanded(
                 child: Text(
                   'Attached files',
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                  style: Theme.of(context).textTheme.titleSmall
+                      ?.copyWith(fontWeight: FontWeight.w700),
                 ),
               ),
               if (widget.selected.isNotEmpty)
@@ -1386,17 +1363,21 @@ class _MaterialPickerState extends ConsumerState<_MaterialPicker> {
             error: (error, _) => ErrorState(
               error: error,
               compact: true,
-              onRetry: () => ref.invalidate(adminMaterialsProvider(
-                (page: _page, search: _search, status: 'PUBLISHED', category: ''),
-              )),
+              onRetry: () => ref.invalidate(
+                adminMaterialsProvider((
+                  page: _page,
+                  search: _search,
+                  status: 'PUBLISHED',
+                  category: '',
+                )),
+              ),
             ),
             data: (result) {
               if (result.items.isEmpty) {
                 return Text(
                   'No published materials found.',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppColors.inkMuted,
-                      ),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: AppColors.inkMuted),
                 );
               }
               return Column(
@@ -1493,7 +1474,8 @@ class _MaterialOption extends StatelessWidget {
                   Text(
                     [
                       material.category,
-                      if (material.author != null && material.author!.isNotEmpty)
+                      if (material.author != null &&
+                          material.author!.isNotEmpty)
                         material.author!,
                     ].join(' • '),
                     style: theme.textTheme.labelSmall?.copyWith(
@@ -1522,37 +1504,21 @@ const _detailTextFields = <String, List<({String key, String label})>>{
     (key: 'focus', label: 'Focus for the month'),
     (key: 'note', label: 'Note'),
   ],
-  'prayer': [
-    (key: 'monthlyFocus', label: 'Prayer focus'),
-  ],
-  'fasting_and_prayer': [
-    (key: 'guidance', label: 'Fasting guidance'),
-  ],
-  'proverbs_reading': [
-    (key: 'proverb', label: 'Proverb'),
-  ],
-  'bible_study': [
-    (key: 'topic', label: 'Bible Study Teaching Note'),
-  ],
+  'prayer': [(key: 'monthlyFocus', label: 'Prayer focus')],
+  'fasting_and_prayer': [(key: 'guidance', label: 'Fasting guidance')],
+  'proverbs_reading': [(key: 'proverb', label: 'Proverb')],
+  'bible_study': [(key: 'topic', label: 'Bible Study Teaching Note')],
 };
 
 /// Multi-line extra fields, one entry per line, per section key.
 const _detailLinesFields = <String, List<({String key, String label})>>{
-  'bible_study': [
-    (key: 'teachings', label: 'Teachings (one per line)'),
-  ],
+  'bible_study': [(key: 'teachings', label: 'Teachings (one per line)')],
   'declarations': [
-    (key: 'declarations', label: 'Declarations (one per line)'),
+    (key: 'declarations', label: 'Daily affirmation (one per line)'),
   ],
-  'audio_message': [
-    (key: 'messages', label: 'Audio messages (one per line)'),
-  ],
-  'report': [
-    (key: 'questions', label: 'Report questions (one per line)'),
-  ],
-  'music': [
-    (key: 'songs', label: 'Songs (one per line)'),
-  ],
+  'audio_message': [(key: 'messages', label: 'Audio messages (one per line)')],
+  'report': [(key: 'questions', label: 'Report questions (one per line)')],
+  'music': [(key: 'songs', label: 'Songs (one per line)')],
   'literature_reading': [
     (key: 'books', label: 'Books — "Title | Author" (one per line)'),
   ],
@@ -1611,7 +1577,8 @@ String _scopeHint(DailyDietScope scope, String dateISO) {
 }
 
 /// Parses a "Title | Author" line into the stored book shape.
-Map<String, dynamic> _bookFromLine(String line) {  final parts = line.split('|');
+Map<String, dynamic> _bookFromLine(String line) {
+  final parts = line.split('|');
   if (parts.length < 2) return {'title': parts.first.trim()};
   return {
     'title': parts.first.trim(),
@@ -1621,13 +1588,13 @@ Map<String, dynamic> _bookFromLine(String line) {  final parts = line.split('|')
 
 /// A short hint for a behaviour.
 String _behaviourHint(DailyDietBehaviour behaviour) => switch (behaviour) {
-      DailyDietBehaviour.text => 'the member reads it and marks it done',
-      DailyDietBehaviour.material => 'the member opens the attached files',
-      DailyDietBehaviour.timer => 'the member times their prayer',
-      DailyDietBehaviour.tick => 'the member ticks it',
-      DailyDietBehaviour.report => 'the member writes or uploads a report',
-      DailyDietBehaviour.partner => 'it points to the prayer room',
-    };
+  DailyDietBehaviour.text => 'the member reads it and marks it done',
+  DailyDietBehaviour.material => 'the member opens the attached files',
+  DailyDietBehaviour.timer => 'the member times their prayer',
+  DailyDietBehaviour.tick => 'the member ticks it',
+  DailyDietBehaviour.report => 'the member writes or uploads a report',
+  DailyDietBehaviour.partner => 'it points to the prayer room',
+};
 
 /// Turns an API failure into a short, human message.
 String _messageFor(Object error) {
