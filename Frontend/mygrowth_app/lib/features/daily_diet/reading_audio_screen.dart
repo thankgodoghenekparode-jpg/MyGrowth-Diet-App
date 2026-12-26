@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
 
@@ -20,6 +22,7 @@ class ReadingAudioScreen extends StatefulWidget {
 class _ReadingAudioScreenState extends State<ReadingAudioScreen> {
   final AudioPlayer _player = AudioPlayer();
   Object? _error;
+  Object? _playbackError;
   bool _loading = true;
 
   @override
@@ -29,9 +32,21 @@ class _ReadingAudioScreenState extends State<ReadingAudioScreen> {
   }
 
   Future<void> _loadAudio() async {
+    if (mounted) {
+      setState(() {
+        _loading = true;
+        _error = null;
+        _playbackError = null;
+      });
+    }
     try {
-      await _player.setUrl(widget.url);
-      if (mounted) setState(() => _loading = false);
+      await _player.setUrl(widget.url).timeout(const Duration(seconds: 45));
+      if (!mounted) return;
+      setState(() => _loading = false);
+      // Opening a message is an explicit user action. Start playback right
+      // away; if the browser blocks autoplay, the visible Play button remains
+      // available for a second, direct tap.
+      unawaited(_startPlayback());
     } catch (error) {
       if (mounted) {
         setState(() {
@@ -39,6 +54,34 @@ class _ReadingAudioScreenState extends State<ReadingAudioScreen> {
           _loading = false;
         });
       }
+    }
+  }
+
+  Future<void> _startPlayback() async {
+    try {
+      if (_player.playerState.processingState == ProcessingState.completed) {
+        await _player.seek(Duration.zero);
+      }
+      await _player.play();
+    } catch (error) {
+      if (mounted) setState(() => _playbackError = error);
+    }
+  }
+
+  Future<void> _togglePlayback({
+    required bool playing,
+    required bool completed,
+  }) async {
+    try {
+      if (playing) {
+        await _player.pause();
+      } else {
+        if (completed) await _player.seek(Duration.zero);
+        setState(() => _playbackError = null);
+        unawaited(_startPlayback());
+      }
+    } catch (error) {
+      if (mounted) setState(() => _playbackError = error);
     }
   }
 
@@ -98,14 +141,36 @@ class _ReadingAudioScreenState extends State<ReadingAudioScreen> {
                     child: CircularProgressIndicator(),
                   )
                 else if (_error != null)
-                  Text(
-                    'This recording could not be loaded. Please try again when you have an internet connection.',
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: AppColors.inkMuted,
-                    ),
+                  Column(
+                    children: [
+                      Text(
+                        'This recording could not be loaded. Check your '
+                        'connection and try again.',
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: AppColors.inkMuted,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      FilledButton.icon(
+                        onPressed: _loadAudio,
+                        icon: const Icon(Icons.refresh_rounded),
+                        label: const Text('Try again'),
+                      ),
+                    ],
                   )
                 else ...[
+                  if (_playbackError != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                      child: Text(
+                        'Playback did not start. Tap Play to try again.',
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: AppColors.inkMuted,
+                        ),
+                      ),
+                    ),
                   StreamBuilder<Duration>(
                     stream: _player.positionStream,
                     builder: (context, positionSnapshot) {
@@ -163,16 +228,10 @@ class _ReadingAudioScreenState extends State<ReadingAudioScreen> {
                           snapshot.data?.processingState ==
                           ProcessingState.completed;
                       return IconButton.filled(
-                        onPressed: () async {
-                          if (completed) {
-                            await _player.seek(Duration.zero);
-                            await _player.play();
-                          } else if (playing) {
-                            await _player.pause();
-                          } else {
-                            await _player.play();
-                          }
-                        },
+                        onPressed: () => _togglePlayback(
+                          playing: playing,
+                          completed: completed,
+                        ),
                         tooltip: playing ? 'Pause' : 'Play',
                         iconSize: 34,
                         icon: Icon(
