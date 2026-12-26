@@ -85,6 +85,7 @@ const MONTHS = [
     fastingGuidance: FASTING,
     literatureList: [
       { title: 'Plans, Purposes & Pursuits', author: 'Kenneth E. Hagin' },
+      { title: 'Atomic Habits', author: 'James Clear' },
     ],
     monthlyConfession:
       'My path is a shining light, and it shines brighter and brighter unto a perfect day. Pro 4vs1',

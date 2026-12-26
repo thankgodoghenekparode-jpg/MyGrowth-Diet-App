@@ -1,455 +1,461 @@
-﻿{
-    "version":  1,
-    "entries":  [
-                    {
-                        "url":  "assets/AssetManifest.bin.b44165b7.json",
-                        "hash":  "b44165b7",
-                        "size":  6514,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/AssetManifest.fbb33ca1.bin",
-                        "hash":  "fbb33ca1",
-                        "size":  4882,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/FontManifest.5b521c3a.json",
-                        "hash":  "5b521c3a",
-                        "size":  680,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/NOTICES.084edafc",
-                        "hash":  "084edafc",
-                        "size":  1486884,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/DAILY%20DECLARATION.ce60787b.docx",
-                        "hash":  "ce60787b",
-                        "size":  67834,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/bible/web.e07a0eae.json",
-                        "hash":  "e07a0eae",
-                        "size":  4105489,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/daily_affirmations_2027.b0b5016f.json",
-                        "hash":  "b0b5016f",
-                        "size":  201048,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/devotions.2f35805e.json",
-                        "hash":  "2f35805e",
-                        "size":  524533,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/fonts/Inter-400.1b08e7fc.ttf",
-                        "hash":  "1b08e7fc",
-                        "size":  324820,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/fonts/Inter-500.8c883f63.ttf",
-                        "hash":  "8c883f63",
-                        "size":  325304,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/fonts/Inter-600.e7a1aaf7.ttf",
-                        "hash":  "e7a1aaf7",
-                        "size":  326048,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/fonts/Inter-700.b37284b5.ttf",
-                        "hash":  "b37284b5",
-                        "size":  326468,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/fonts/PlayfairDisplay-600.8ab6a1db.ttf",
-                        "hash":  "8ab6a1db",
-                        "size":  123672,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/fonts/PlayfairDisplay-700.adefc53e.ttf",
-                        "hash":  "adefc53e",
-                        "size":  123536,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/images/activities.a7955c0b.jpg",
-                        "hash":  "a7955c0b",
-                        "size":  76677,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/images/admin_access.a7814284.jpg",
-                        "hash":  "a7814284",
-                        "size":  62102,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/images/admin_announcements.1c892f5f.jpg",
-                        "hash":  "1c892f5f",
-                        "size":  49528,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/images/admin_dashboard.a89a1374.jpg",
-                        "hash":  "a89a1374",
-                        "size":  65354,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/images/admin_materials.33775b7c.jpg",
-                        "hash":  "33775b7c",
-                        "size":  95103,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/images/admin_partners.18fc244c.jpg",
-                        "hash":  "18fc244c",
-                        "size":  55739,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/images/admin_reports.931fab06.jpg",
-                        "hash":  "931fab06",
-                        "size":  55618,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/images/analytics.3c6b49ec.jpg",
-                        "hash":  "3c6b49ec",
-                        "size":  84992,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/images/announcements.5c7ee703.jpg",
-                        "hash":  "5c7ee703",
-                        "size":  60549,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/images/app_background.95f7eb35.jpg",
-                        "hash":  "95f7eb35",
-                        "size":  80446,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/images/app_logo.593385a9.png",
-                        "hash":  "593385a9",
-                        "size":  55234,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/images/app_logo_dark.7d640f0a.png",
-                        "hash":  "7d640f0a",
-                        "size":  27126,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/images/app_logo_light.14bfc5ed.png",
-                        "hash":  "14bfc5ed",
-                        "size":  27249,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/images/audit.cbf04963.jpg",
-                        "hash":  "cbf04963",
-                        "size":  69326,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/images/bible.69180576.jpg",
-                        "hash":  "69180576",
-                        "size":  59165,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/images/connect_with_me_qr.2fe2c6c6.jpeg",
-                        "hash":  "2fe2c6c6",
-                        "size":  156073,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/images/dashboard.fd1933b2.jpg",
-                        "hash":  "fd1933b2",
-                        "size":  59518,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/images/diet.4d1f74f1.jpg",
-                        "hash":  "4d1f74f1",
-                        "size":  114112,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/images/fasting.45eb7601.jpg",
-                        "hash":  "45eb7601",
-                        "size":  148547,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/images/goals.4ca038a6.jpg",
-                        "hash":  "4ca038a6",
-                        "size":  63172,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/images/home_brand_banner.53d7d09e.png",
-                        "hash":  "53d7d09e",
-                        "size":  236938,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/images/materials.4bf5fe7a.jpg",
-                        "hash":  "4bf5fe7a",
-                        "size":  79574,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/images/members.eb329719.jpg",
-                        "hash":  "eb329719",
-                        "size":  78742,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/images/monthly_plans.6c12aef2.jpg",
-                        "hash":  "6c12aef2",
-                        "size":  43240,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/images/mygrowth_brand_lockup.b1e06e51.png",
-                        "hash":  "b1e06e51",
-                        "size":  316453,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/images/notifications.8ef5f4a6.jpg",
-                        "hash":  "8ef5f4a6",
-                        "size":  113279,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/images/partners.8d4e068b.jpg",
-                        "hash":  "8d4e068b",
-                        "size":  63232,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/images/plan.6f6bc2aa.jpg",
-                        "hash":  "6f6bc2aa",
-                        "size":  50478,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/images/plans_purposes_pursuits_back.6a4e30e6.jpg",
-                        "hash":  "6a4e30e6",
-                        "size":  568200,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/images/plans_purposes_pursuits_front.fed544eb.jpg",
-                        "hash":  "fed544eb",
-                        "size":  983403,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/images/prayer.02327823.jpg",
-                        "hash":  "02327823",
-                        "size":  53211,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/images/profile.16c2ebeb.jpg",
-                        "hash":  "16c2ebeb",
-                        "size":  60909,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/images/programmes.d9484676.jpg",
-                        "hash":  "d9484676",
-                        "size":  70656,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/images/progress.3c6b49ec.jpg",
-                        "hash":  "3c6b49ec",
-                        "size":  84992,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/images/reflections.6c12aef2.jpg",
-                        "hash":  "6c12aef2",
-                        "size":  43240,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/images/reports.759134c1.jpg",
-                        "hash":  "759134c1",
-                        "size":  44713,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/images/settings.18702e02.jpg",
-                        "hash":  "18702e02",
-                        "size":  85510,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/images/slide_1.aa784f71.jpg",
-                        "hash":  "aa784f71",
-                        "size":  277401,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/images/slide_2.09014b38.jpg",
-                        "hash":  "09014b38",
-                        "size":  119885,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/images/slide_3.14333986.jpg",
-                        "hash":  "14333986",
-                        "size":  75232,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/images/slide_4.ab1ca284.jpg",
-                        "hash":  "ab1ca284",
-                        "size":  186249,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/images/slide_5.318a69a7.jpg",
-                        "hash":  "318a69a7",
-                        "size":  113032,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/images/weekly_plans.ebe589f0.jpg",
-                        "hash":  "ebe589f0",
-                        "size":  53923,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/assets/january_bible_study.1c2c20ce.json",
-                        "hash":  "1c2c20ce",
-                        "size":  40283,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/fonts/MaterialIcons-Regular.10f192dd.otf",
-                        "hash":  "10f192dd",
-                        "size":  44140,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/packages/cupertino_icons/assets/CupertinoIcons.9d8d1c5e.ttf",
-                        "hash":  "9d8d1c5e",
-                        "size":  844,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/packages/material_ui/shaders/ink_sparkle.2dca5ab9.frag",
-                        "hash":  "2dca5ab9",
-                        "size":  8890,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/packages/youtube_player_iframe/assets/player.f667edd5.html",
-                        "hash":  "f667edd5",
-                        "size":  6095,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/shaders/ink_sparkle.2dca5ab9.frag",
-                        "hash":  "2dca5ab9",
-                        "size":  8890,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "assets/shaders/stretch_effect.ab412f07.frag",
-                        "hash":  "ab412f07",
-                        "size":  6737,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "favicon.png",
-                        "hash":  "c890ea8a",
-                        "size":  2420,
-                        "urlHashed":  false
-                    },
-                    {
-                        "url":  "flutter.js",
-                        "hash":  "d2e7708f",
-                        "size":  13169,
-                        "urlHashed":  false
-                    },
-                    {
-                        "url":  "flutter_bootstrap.js",
-                        "hash":  "2d940c37",
-                        "size":  14582,
-                        "urlHashed":  false
-                    },
-                    {
-                        "url":  "icons/Icon-192.png",
-                        "hash":  "b00c4aa8",
-                        "size":  9943,
-                        "urlHashed":  false
-                    },
-                    {
-                        "url":  "icons/Icon-512.png",
-                        "hash":  "1353b0f2",
-                        "size":  50829,
-                        "urlHashed":  false
-                    },
-                    {
-                        "url":  "icons/Icon-maskable-192.png",
-                        "hash":  "cb56d1be",
-                        "size":  6107,
-                        "urlHashed":  false
-                    },
-                    {
-                        "url":  "icons/Icon-maskable-512.png",
-                        "hash":  "a6a4ef63",
-                        "size":  29128,
-                        "urlHashed":  false
-                    },
-                    {
-                        "url":  "index.html",
-                        "hash":  "ae48f2a5",
-                        "size":  6326,
-                        "urlHashed":  false
-                    },
-                    {
-                        "url":  "main.dart.a1bb1818.js",
-                        "hash":  "a1bb1818",
-                        "size":  6025177,
-                        "urlHashed":  true
-                    },
-                    {
-                        "url":  "manifest.json",
-                        "hash":  "9f10bd1f",
-                        "size":  1539,
-                        "urlHashed":  false
-                    },
-                    {
-                        "url":  "version.json",
-                        "hash":  "89b40f25",
-                        "size":  94,
-                        "urlHashed":  false
-                    }
-                ]
+{
+  "version": 1,
+  "entries": [
+    {
+      "url": "assets/AssetManifest.b2ad6bc5.bin",
+      "hash": "b2ad6bc5",
+      "size": 4784,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/AssetManifest.bin.a886f313.json",
+      "hash": "a886f313",
+      "size": 6382,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/FontManifest.5b521c3a.json",
+      "hash": "5b521c3a",
+      "size": 680,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/NOTICES.084edafc",
+      "hash": "084edafc",
+      "size": 1486884,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/DAILY%20DECLARATION.ce60787b.docx",
+      "hash": "ce60787b",
+      "size": 67834,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/bible/web.e07a0eae.json",
+      "hash": "e07a0eae",
+      "size": 4105489,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/daily_affirmations_2027.b0b5016f.json",
+      "hash": "b0b5016f",
+      "size": 201048,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/devotions.2f35805e.json",
+      "hash": "2f35805e",
+      "size": 524533,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/fonts/Inter-400.1b08e7fc.ttf",
+      "hash": "1b08e7fc",
+      "size": 324820,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/fonts/Inter-500.8c883f63.ttf",
+      "hash": "8c883f63",
+      "size": 325304,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/fonts/Inter-600.e7a1aaf7.ttf",
+      "hash": "e7a1aaf7",
+      "size": 326048,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/fonts/Inter-700.b37284b5.ttf",
+      "hash": "b37284b5",
+      "size": 326468,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/fonts/PlayfairDisplay-600.8ab6a1db.ttf",
+      "hash": "8ab6a1db",
+      "size": 123672,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/fonts/PlayfairDisplay-700.adefc53e.ttf",
+      "hash": "adefc53e",
+      "size": 123536,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/images/activities.a7955c0b.jpg",
+      "hash": "a7955c0b",
+      "size": 76677,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/images/admin_access.a7814284.jpg",
+      "hash": "a7814284",
+      "size": 62102,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/images/admin_announcements.1c892f5f.jpg",
+      "hash": "1c892f5f",
+      "size": 49528,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/images/admin_dashboard.a89a1374.jpg",
+      "hash": "a89a1374",
+      "size": 65354,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/images/admin_materials.33775b7c.jpg",
+      "hash": "33775b7c",
+      "size": 95103,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/images/admin_partners.18fc244c.jpg",
+      "hash": "18fc244c",
+      "size": 55739,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/images/admin_reports.931fab06.jpg",
+      "hash": "931fab06",
+      "size": 55618,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/images/analytics.3c6b49ec.jpg",
+      "hash": "3c6b49ec",
+      "size": 84992,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/images/announcements.5c7ee703.jpg",
+      "hash": "5c7ee703",
+      "size": 60549,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/images/app_background.95f7eb35.jpg",
+      "hash": "95f7eb35",
+      "size": 80446,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/images/app_logo.593385a9.png",
+      "hash": "593385a9",
+      "size": 55234,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/images/app_logo_dark.7d640f0a.png",
+      "hash": "7d640f0a",
+      "size": 27126,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/images/app_logo_light.14bfc5ed.png",
+      "hash": "14bfc5ed",
+      "size": 27249,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/images/audit.cbf04963.jpg",
+      "hash": "cbf04963",
+      "size": 69326,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/images/bible.69180576.jpg",
+      "hash": "69180576",
+      "size": 59165,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/images/connect_with_me_qr.2fe2c6c6.jpeg",
+      "hash": "2fe2c6c6",
+      "size": 156073,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/images/dashboard.fd1933b2.jpg",
+      "hash": "fd1933b2",
+      "size": 59518,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/images/diet.4d1f74f1.jpg",
+      "hash": "4d1f74f1",
+      "size": 114112,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/images/fasting.45eb7601.jpg",
+      "hash": "45eb7601",
+      "size": 148547,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/images/goals.4ca038a6.jpg",
+      "hash": "4ca038a6",
+      "size": 63172,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/images/home_brand_banner.53d7d09e.png",
+      "hash": "53d7d09e",
+      "size": 236938,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/images/materials.4bf5fe7a.jpg",
+      "hash": "4bf5fe7a",
+      "size": 79574,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/images/members.eb329719.jpg",
+      "hash": "eb329719",
+      "size": 78742,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/images/monthly_plans.6c12aef2.jpg",
+      "hash": "6c12aef2",
+      "size": 43240,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/images/mygrowth_brand_lockup.b1e06e51.png",
+      "hash": "b1e06e51",
+      "size": 316453,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/images/notifications.8ef5f4a6.jpg",
+      "hash": "8ef5f4a6",
+      "size": 113279,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/images/partners.8d4e068b.jpg",
+      "hash": "8d4e068b",
+      "size": 63232,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/images/plan.6f6bc2aa.jpg",
+      "hash": "6f6bc2aa",
+      "size": 50478,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/images/plans_purposes_pursuits_back.6a4e30e6.jpg",
+      "hash": "6a4e30e6",
+      "size": 568200,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/images/plans_purposes_pursuits_front.fed544eb.jpg",
+      "hash": "fed544eb",
+      "size": 983403,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/images/prayer.02327823.jpg",
+      "hash": "02327823",
+      "size": 53211,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/images/profile.16c2ebeb.jpg",
+      "hash": "16c2ebeb",
+      "size": 60909,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/images/programmes.d9484676.jpg",
+      "hash": "d9484676",
+      "size": 70656,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/images/progress.3c6b49ec.jpg",
+      "hash": "3c6b49ec",
+      "size": 84992,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/images/reflections.6c12aef2.jpg",
+      "hash": "6c12aef2",
+      "size": 43240,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/images/reports.759134c1.jpg",
+      "hash": "759134c1",
+      "size": 44713,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/images/settings.18702e02.jpg",
+      "hash": "18702e02",
+      "size": 85510,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/images/slide_1.aa784f71.jpg",
+      "hash": "aa784f71",
+      "size": 277401,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/images/slide_2.09014b38.jpg",
+      "hash": "09014b38",
+      "size": 119885,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/images/slide_3.14333986.jpg",
+      "hash": "14333986",
+      "size": 75232,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/images/slide_4.ab1ca284.jpg",
+      "hash": "ab1ca284",
+      "size": 186249,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/images/slide_5.318a69a7.jpg",
+      "hash": "318a69a7",
+      "size": 113032,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/images/weekly_plans.ebe589f0.jpg",
+      "hash": "ebe589f0",
+      "size": 53923,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/assets/january_bible_study.1c2c20ce.json",
+      "hash": "1c2c20ce",
+      "size": 40283,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/fonts/MaterialIcons-Regular.10f192dd.otf",
+      "hash": "10f192dd",
+      "size": 44140,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/packages/cupertino_icons/assets/CupertinoIcons.9d8d1c5e.ttf",
+      "hash": "9d8d1c5e",
+      "size": 844,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/packages/material_ui/shaders/ink_sparkle.2dca5ab9.frag",
+      "hash": "2dca5ab9",
+      "size": 8890,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/packages/youtube_player_iframe/assets/player.f667edd5.html",
+      "hash": "f667edd5",
+      "size": 6095,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/shaders/ink_sparkle.2dca5ab9.frag",
+      "hash": "2dca5ab9",
+      "size": 8890,
+      "urlHashed": true
+    },
+    {
+      "url": "assets/shaders/stretch_effect.ab412f07.frag",
+      "hash": "ab412f07",
+      "size": 6737,
+      "urlHashed": true
+    },
+    {
+      "url": "favicon.png",
+      "hash": "c890ea8a",
+      "size": 2420,
+      "urlHashed": false
+    },
+    {
+      "url": "flutter.js",
+      "hash": "d2e7708f",
+      "size": 13169,
+      "urlHashed": false
+    },
+    {
+      "url": "flutter_bootstrap.js",
+      "hash": "151936d2",
+      "size": 14582,
+      "urlHashed": false
+    },
+    {
+      "url": "icons/Icon-192.png",
+      "hash": "b00c4aa8",
+      "size": 9943,
+      "urlHashed": false
+    },
+    {
+      "url": "icons/Icon-512.png",
+      "hash": "1353b0f2",
+      "size": 50829,
+      "urlHashed": false
+    },
+    {
+      "url": "icons/Icon-maskable-192.png",
+      "hash": "cb56d1be",
+      "size": 6107,
+      "urlHashed": false
+    },
+    {
+      "url": "icons/Icon-maskable-512.png",
+      "hash": "a6a4ef63",
+      "size": 29128,
+      "urlHashed": false
+    },
+    {
+      "url": "index.html",
+      "hash": "ae48f2a5",
+      "size": 6326,
+      "urlHashed": false
+    },
+    {
+      "url": "main.dart.812cc3b4.js",
+      "hash": "812cc3b4",
+      "size": 6025347,
+      "urlHashed": true
+    },
+    {
+      "url": "manifest.json",
+      "hash": "9f10bd1f",
+      "size": 1539,
+      "urlHashed": false
+    },
+    {
+      "url": "service-worker.js",
+      "hash": "129f9004",
+      "size": 2463,
+      "urlHashed": false
+    },
+    {
+      "url": "version.json",
+      "hash": "89b40f25",
+      "size": 94,
+      "urlHashed": false
+    }
+  ]
 }

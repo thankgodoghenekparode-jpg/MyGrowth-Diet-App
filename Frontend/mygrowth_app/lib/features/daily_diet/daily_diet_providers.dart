@@ -63,6 +63,11 @@ const _januaryLiteratureBooks = <Map<String, dynamic>>[
     'backCoverAsset': 'assets/images/plans_purposes_pursuits_back.jpg',
     'fileUrl': '${AppConfig.libraryContentBaseUrl}/2027-01/plans-purposes-pursuits.pdf',
   },
+  {
+    'title': 'Atomic Habits',
+    'author': 'James Clear',
+    'fileUrl': '${AppConfig.libraryContentBaseUrl}/2027-01/atomic-habits.pdf',
+  },
 ];
 
 const _januaryAudioMessages = <Map<String, dynamic>>[
