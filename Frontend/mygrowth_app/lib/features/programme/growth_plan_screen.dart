@@ -156,7 +156,7 @@ class _GrowthPlanViewState extends ConsumerState<_GrowthPlanView> {
 
 const _programReviewItems = <_ProgramReviewItem>[
   _ProgramReviewItem(
-    title: 'Prayers',
+    title: 'Prayer',
     subtitle: 'Prayer room and prayer focus',
     icon: Icons.self_improvement_outlined,
     route: '/prayer',
@@ -312,7 +312,7 @@ class _ProgramReviewSection extends StatelessWidget {
                         ],
                       ),
                       Text(
-                        item.title,
+                        item.title.toUpperCase(),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.titleSmall?.copyWith(
