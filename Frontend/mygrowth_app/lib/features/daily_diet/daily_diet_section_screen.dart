@@ -8,6 +8,7 @@ import '../../core/models/daily_diet_models.dart';
 import '../../core/network/api_client.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/widgets/app_back_button.dart';
 import '../../core/widgets/app_badge.dart';
 import '../../core/widgets/app_buttons.dart';
 import '../../core/widgets/app_card.dart';
@@ -43,17 +44,7 @@ class DailyDietSectionScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(_titleFor(bundleAsync.value)),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded),
-          tooltip: 'Back',
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go('/diet');
-            }
-          },
-        ),
+        leading: const AppBackButton(),
       ),
       body: bundleAsync.when(
         loading: () => const Padding(
