@@ -32,10 +32,13 @@ export const config = {
   testDatabaseUrl: process.env.TEST_DATABASE_URL || null,
 
   frontendUrl: process.env.FRONTEND_URL || 'http://localhost:3000',
-  corsOrigins: (process.env.CORS_ORIGINS || process.env.FRONTEND_URL || 'http://localhost:3000')
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean),
+  corsOrigins: [...new Set([
+    ...(process.env.CORS_ORIGINS || '').split(','),
+    process.env.FRONTEND_URL || 'http://localhost:3000',
+    'https://mygrowth-app.vercel.app',
+    'https://mygrowthapp.com',
+    'https://www.mygrowthapp.com',
+  ].map((origin) => origin.trim()).filter(Boolean))],
   appBaseUrl: process.env.APP_BASE_URL || 'http://localhost:4000',
 
   monnify: {
