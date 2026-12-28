@@ -16,8 +16,7 @@ import '../../core/widgets/feedback_states.dart';
 import '../../core/widgets/toast.dart';
 import 'reflections_providers.dart';
 
-/// Reflections (private journal), testimonies (consent-gated sharing) and
-/// the private annual letter.
+/// Private notes, testimonies (consent-gated sharing) and the annual letter.
 class ReflectionsScreen extends ConsumerWidget {
   const ReflectionsScreen({super.key});
 
@@ -28,10 +27,10 @@ class ReflectionsScreen extends ConsumerWidget {
       child: Scaffold(
         appBar: AppBar(
           leading: const AppBackButton(),
-          title: const Text('Reflections & Testimonies'),
+          title: const Text('Notes & Reflections'),
           bottom: const TabBar(
             tabs: [
-              Tab(text: 'Reflections'),
+              Tab(text: 'My Notes'),
               Tab(text: 'Testimonies'),
               Tab(text: 'Annual Letter'),
             ],
@@ -45,7 +44,7 @@ class ReflectionsScreen extends ConsumerWidget {
   }
 }
 
-// ------------------------------------------------------------- reflections
+// ------------------------------------------------------------------ notes
 
 class _ReflectionsTab extends ConsumerWidget {
   const _ReflectionsTab();
@@ -104,21 +103,20 @@ class _ReflectionsTab extends ConsumerWidget {
                 icon: Icons.lock_outline_rounded,
                 title: 'Private to you',
                 message:
-                    'Your journal is just that — yours. Admins cannot see '
-                    'your reflections; they are never included in reports or '
-                    'shared with anyone.',
+                    'Your notes are private to you. Admins cannot see them; '
+                    'they are never included in reports or shared with anyone.',
               ),
               const SizedBox(height: AppSpacing.md),
               Row(
                 children: [
                   Expanded(
                     child: Text(
-                      '${entries.length} entr${entries.length == 1 ? 'y' : 'ies'}',
+                      '${entries.length} ${entries.length == 1 ? 'note' : 'notes'}',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ),
                   AppButton(
-                    label: 'New entry',
+                    label: 'New note',
                     icon: Icons.edit_outlined,
                     onPressed: () => _openSheet(context, ref),
                   ),
@@ -129,11 +127,10 @@ class _ReflectionsTab extends ConsumerWidget {
                 const AppCard(
                   child: EmptyState(
                     icon: Icons.menu_book_outlined,
-                    title: 'No reflections yet',
+                    title: 'No notes yet',
                     message:
-                        'A short note after Bible reading or prayer can '
-                        'capture what God is doing. Start whenever you’re '
-                        'ready — it stays private.',
+                        'Jot down an idea, prayer point, reminder, or Bible '
+                        'reading takeaway. Your notes stay private.',
                   ),
                 )
               else
@@ -174,7 +171,7 @@ class _ReflectionsTab extends ConsumerWidget {
   ) async {
     final ok = await confirmDialog(
       context,
-      title: 'Delete reflection?',
+      title: 'Delete note?',
       message:
           '“${entry.title}” will be permanently deleted. This cannot be '
           'undone.',
@@ -186,7 +183,7 @@ class _ReflectionsTab extends ConsumerWidget {
     try {
       await client.delete('/me/reflections/${entry.id}');
       ref.invalidate(reflectionsProvider);
-      if (context.mounted) Toast.success(context, 'Reflection deleted.');
+      if (context.mounted) Toast.success(context, 'Note deleted.');
     } on ApiException catch (e) {
       if (context.mounted) Toast.error(context, e.fieldError ?? e.message);
     } catch (_) {
@@ -320,9 +317,7 @@ class _ReflectionSheetState extends ConsumerState<_ReflectionSheet> {
       if (!mounted) return;
       Toast.success(
         context,
-        widget.entry == null
-            ? 'Reflection saved. Your journey matters.'
-            : 'Reflection updated.',
+        widget.entry == null ? 'Note saved.' : 'Note updated.',
       );
       Navigator.of(context).pop(true);
     } on ApiException catch (e) {
@@ -351,7 +346,7 @@ class _ReflectionSheetState extends ConsumerState<_ReflectionSheet> {
             children: [
               Expanded(
                 child: Text(
-                  widget.entry == null ? 'New reflection' : 'Edit reflection',
+                  widget.entry == null ? 'New note' : 'Edit note',
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
               ),
@@ -376,15 +371,15 @@ class _ReflectionSheetState extends ConsumerState<_ReflectionSheet> {
           ),
           const SizedBox(height: fieldGap),
           AppTextField(
-            label: 'Entry',
+            label: 'Note',
             required: true,
             controller: _body,
             maxLines: 6,
-            hint: 'Pour out your heart — this stays between you and God.',
+            hint: 'Jot down anything you want to remember.',
           ),
           const SizedBox(height: AppSpacing.md),
           AppButton(
-            label: 'Save reflection',
+            label: 'Save note',
             busy: _busy,
             expand: true,
             onPressed: _save,

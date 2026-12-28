@@ -832,7 +832,7 @@ const memberMenuItems = <MenuItem>[
   ),
   MenuItem(
     Icons.edit_note_outlined,
-    'Reflections & Testimonies',
+    'Notes & Reflections',
     '/reflections',
     image: 'assets/images/reflections.jpg',
     category: 'Growth',
