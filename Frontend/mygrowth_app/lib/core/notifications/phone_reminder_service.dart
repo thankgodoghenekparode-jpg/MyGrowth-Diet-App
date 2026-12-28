@@ -15,7 +15,8 @@ class PhoneReminderService {
       FlutterLocalNotificationsPlugin();
   bool _initialized = false;
 
-  bool get supported => !kIsWeb &&
+  bool get supported =>
+      !kIsWeb &&
       (defaultTargetPlatform == TargetPlatform.android ||
           defaultTargetPlatform == TargetPlatform.iOS);
 
@@ -30,7 +31,7 @@ class PhoneReminderService {
         requestSoundPermission: false,
       ),
     );
-    await _plugin.initialize(settings);
+    await _plugin.initialize(settings: settings);
     _initialized = true;
   }
 
@@ -41,13 +42,15 @@ class PhoneReminderService {
     if (defaultTargetPlatform == TargetPlatform.android) {
       return await _plugin
               .resolvePlatformSpecificImplementation<
-                  AndroidFlutterLocalNotificationsPlugin>()
+                AndroidFlutterLocalNotificationsPlugin
+              >()
               ?.requestNotificationsPermission() ??
           false;
     }
     return await _plugin
             .resolvePlatformSpecificImplementation<
-                IOSFlutterLocalNotificationsPlugin>()
+              IOSFlutterLocalNotificationsPlugin
+            >()
             ?.requestPermissions(alert: true, badge: true, sound: true) ??
         false;
   }
@@ -90,11 +93,11 @@ class PhoneReminderService {
     }
 
     await _plugin.zonedSchedule(
-      _dailyReminderId,
-      'Time for Bible reading and prayer',
-      'Take a few quiet minutes for today\'s reading and prayer.',
-      firstReminder,
-      const NotificationDetails(
+      id: _dailyReminderId,
+      title: 'Time for Bible reading and prayer',
+      body: 'Take a few quiet minutes for today\'s reading and prayer.',
+      scheduledDate: firstReminder,
+      notificationDetails: const NotificationDetails(
         android: AndroidNotificationDetails(
           'daily_spiritual_reminders',
           'Daily reminders',

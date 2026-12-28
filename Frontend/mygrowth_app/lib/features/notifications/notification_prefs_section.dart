@@ -131,11 +131,14 @@ class _NotificationPrefsSectionState
     );
     try {
       if (_phoneRemindersEnabled) {
-        final permissionGranted =
-            await PhoneReminderService.instance.requestPermission();
+        final permissionGranted = await PhoneReminderService.instance
+            .requestPermission();
         if (!permissionGranted) {
           if (mounted) {
-            Toast.error(context, 'Allow notifications on your phone to turn this on.');
+            Toast.error(
+              context,
+              'Allow notifications on your phone to turn this on.',
+            );
           }
           return;
         }
