@@ -4,6 +4,7 @@ import prisma from '../../db/index.js';
 import config from '../../config/index.js';
 import { asyncHandler, errors } from '../../lib/errors.js';
 import { requireAuth, requireApprovedMember } from '../../middleware/auth.js';
+import { notify } from '../../services/notifications.js';
 
 const router = Router();
 const SUBSCRIPTION_PLANS = [
@@ -61,7 +62,10 @@ async function grantAccess(payment, transactionReference, paidAt = new Date()) {
       where: { id: payment.id, status: 'PENDING' },
       data: { status: 'PAID', transactionReference, paidAt },
     });
-    if (claimed.count === 0) return tx.monthlyAccess.findUnique({ where: { userId: payment.userId } });
+    if (claimed.count === 0) {
+      const existing = await tx.monthlyAccess.findUnique({ where: { userId: payment.userId } });
+      return { expiresAt: existing?.expiresAt ?? null, granted: false };
+    }
 
     const existing = await tx.monthlyAccess.findUnique({ where: { userId: payment.userId } });
     const base = existing?.expiresAt && existing.expiresAt > paidAt ? existing.expiresAt : paidAt;
@@ -75,7 +79,7 @@ async function grantAccess(payment, transactionReference, paidAt = new Date()) {
       where: { id: payment.id },
       data: { accessExpiresAt: expiresAt },
     });
-    return { expiresAt };
+    return { expiresAt, granted: true };
   }, { isolationLevel: 'Serializable' });
 }
 
@@ -90,13 +94,33 @@ async function verifyAndApply(payment) {
     const paidAtValue = result.paidOn || result.paymentDate;
     const paidAt = paidAtValue ? new Date(paidAtValue) : new Date();
     const access = await grantAccess(payment, result.transactionReference, Number.isNaN(paidAt.getTime()) ? new Date() : paidAt);
+    if (access?.granted) {
+      await notify({
+        userId: payment.userId,
+        eventType: 'payment_successful',
+        eventKey: payment.paymentReference,
+        title: 'Payment successful',
+        body: `Your payment of ₦${Number(payment.amount).toLocaleString()} was received. MyGrowth access is active until ${access.expiresAt?.toLocaleDateString() || 'your subscription end date'}.`,
+        data: { paymentReference: payment.paymentReference, expiresAt: access.expiresAt, link: '/subscription' },
+      });
+    }
     return { paid: true, accessExpiresAt: access?.expiresAt ?? null };
   }
   if (['FAILED', 'EXPIRED', 'REVERSED'].includes(result.paymentStatus)) {
-    await prisma.subscriptionPayment.updateMany({
+    const changed = await prisma.subscriptionPayment.updateMany({
       where: { id: payment.id, status: 'PENDING' },
       data: { status: 'FAILED' },
     });
+    if (changed.count) {
+      await notify({
+        userId: payment.userId,
+        eventType: 'payment_failed',
+        eventKey: payment.paymentReference,
+        title: 'Payment was not completed',
+        body: `Your payment for MyGrowth access could not be completed (${result.paymentStatus.toLowerCase()}). Please try again or contact support if you were charged.`,
+        data: { paymentReference: payment.paymentReference, link: '/subscription' },
+      });
+    }
   }
   return { paid: false, status: result.paymentStatus };
 }
@@ -163,6 +187,14 @@ router.post('/checkout', requireAuth, requireApprovedMember, asyncHandler(async 
   const checkoutUrl = result.responseBody?.checkoutUrl;
   if (!response.ok || !result.requestSuccessful || !checkoutUrl) {
     await prisma.subscriptionPayment.update({ where: { id: payment.id }, data: { status: 'FAILED' } });
+    await notify({
+      userId: req.user.id,
+      eventType: 'payment_failed',
+      eventKey: payment.paymentReference,
+      title: 'Payment could not be started',
+      body: 'We could not open the payment page. Please try again. No successful payment was recorded.',
+      data: { paymentReference: payment.paymentReference, link: '/subscription' },
+    });
     throw errors.internal('Could not start the payment checkout', 'PAYMENT_PROVIDER_ERROR');
   }
   await prisma.subscriptionPayment.update({ where: { id: payment.id }, data: { checkoutUrl } });

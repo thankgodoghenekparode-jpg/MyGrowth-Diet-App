@@ -68,9 +68,9 @@ export const config = {
   },
 
   emailVerification: {
-    // Temporarily off while Brevo cannot deliver OTP emails. Set
-    // EMAIL_VERIFICATION_REQUIRED=true to restore the mandatory OTP gate.
-    required: bool('EMAIL_VERIFICATION_REQUIRED', false),
+    // New registrations must verify their email. Existing accounts are
+    // preserved by the verification migration before this gate is enabled.
+    required: bool('EMAIL_VERIFICATION_REQUIRED', true),
     otpTtlMinutes: int('EMAIL_OTP_TTL_MINUTES', 10),
     maxAttempts: int('EMAIL_OTP_MAX_ATTEMPTS', 5),
     resendSeconds: int('EMAIL_OTP_RESEND_SECONDS', 60),

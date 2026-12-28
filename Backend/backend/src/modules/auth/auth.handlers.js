@@ -18,8 +18,7 @@ import { audit } from '../../lib/audit.js';
 import { getSetting } from '../../lib/settings.js';
 import {
   sendEmail,
-  verificationEmail,
-  verificationOtpEmail,
+  verificationSetupEmail,
   passwordResetEmail,
 } from '../../services/email/index.js';
 import { logger } from '../../lib/logger.js';
@@ -61,8 +60,22 @@ async function issueEmailOtp(user) {
     },
   });
   if (!config.isProd) testEmailOtps.set(user.email, code);
+  const token = randomToken();
+  await prisma.user.update({
+    where: { id: user.id },
+    data: {
+      verificationTokenHash: sha256(token),
+      verificationTokenExpiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+    },
+  });
+  const frontendUrl = config.frontendUrl.replace(/\/+$/, '');
   const sent = await sendEmail(
-    verificationOtpEmail(user.email, code, config.emailVerification.otpTtlMinutes)
+    verificationSetupEmail(
+      user.email,
+      `${frontendUrl}/#/verify-email?token=${encodeURIComponent(token)}`,
+      code,
+      config.emailVerification.otpTtlMinutes,
+    )
   );
   if (!sent.ok) {
     logger.warn(`[email-otp] send failed for ${user.email}: ${sent.error}`);
@@ -341,7 +354,28 @@ export const login = [
       );
     }
 
+    const userAgent = String(req.get('user-agent') || 'Unknown device').slice(0, 240);
+    const clientPlatform = String(req.get('sec-ch-ua-platform') || '').slice(0, 80);
+    const fingerprint = sha256(`${userAgent}|${clientPlatform}`);
+    const knownDevice = await prisma.loginDevice.findUnique({
+      where: { userId_fingerprint: { userId: user.id, fingerprint } },
+      select: { id: true },
+    });
+    await prisma.loginDevice.upsert({
+      where: { userId_fingerprint: { userId: user.id, fingerprint } },
+      create: { userId: user.id, fingerprint, label: userAgent, lastSeenAt: new Date() },
+      update: { label: userAgent, lastSeenAt: new Date() },
+    });
     await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
+    if (!knownDevice && user.lastLoginAt) {
+      await notify({
+        userId: user.id,
+        eventType: 'new_device_login',
+        eventKey: fingerprint,
+        title: 'New device sign-in',
+        body: `Your account was just signed in from a new device (${userAgent}). If this was not you, change your password and sign out of other sessions.`,
+      });
+    }
     const tokens = await issueTokens(res, user, req);
     await audit({ actor: user, action: 'login', targetType: 'user', targetId: user.id, outcome: 'SUCCESS', req });
 
@@ -487,12 +521,7 @@ export const resendVerification = [
     const user = await prisma.user.findUnique({ where: { email: req.valid.body.email } });
     // Respond generically to avoid account enumeration.
     if (user && !user.emailVerifiedAt) {
-      const token = randomToken();
-      await prisma.user.update({
-        where: { id: user.id },
-        data: { verificationTokenHash: sha256(token), verificationTokenExpiresAt: new Date(Date.now() + 24 * 3600 * 1000) },
-      });
-      await sendEmail(verificationEmail(user.email, `${config.appBaseUrl}/verify-email?token=${token}`));
+      await issueEmailOtp(user);
     }
     res.json({ ok: true, message: 'If that account needs verification, a new link has been issued.' });
   }),
@@ -621,7 +650,8 @@ export const forgotPassword = [
           passwordResetExpiresAt: new Date(Date.now() + 60 * 60 * 1000),
         },
       });
-      await sendEmail(passwordResetEmail(user.email, `${config.appBaseUrl}/reset-password?token=${token}`));
+      const frontendUrl = config.frontendUrl.replace(/\/+$/, '');
+      await sendEmail(passwordResetEmail(user.email, `${frontendUrl}/#/reset-password?token=${encodeURIComponent(token)}`));
     }
     res.json({ ok: true, message: 'If that account exists, a password reset link has been issued.' });
   }),
@@ -660,6 +690,13 @@ export const resetPassword = [
     });
     await revokeAllRefreshTokens(user.id);
     await audit({ actor: user, action: 'password_reset', targetType: 'user', targetId: user.id, req });
+    await notify({
+      userId: user.id,
+      eventType: 'password_changed',
+      eventKey: `reset:${user.id}:${Date.now()}`,
+      title: 'Your password was changed',
+      body: 'The password for your MyGrowth account was reset. If you did not make this change, contact support immediately.',
+    });
     clearCookie(res);
     res.json({ ok: true });
   }),
@@ -691,6 +728,13 @@ export const changePassword = [
       data: { passwordHash: await hashPassword(newPassword) },
     });
     await revokeAllRefreshTokens(req.user.id);
+    await notify({
+      userId: req.user.id,
+      eventType: 'password_changed',
+      eventKey: `change:${req.user.id}:${Date.now()}`,
+      title: 'Your password was changed',
+      body: 'The password for your MyGrowth account was changed. If you did not make this change, contact support immediately.',
+    });
     res.json({ ok: true });
   }),
 ];

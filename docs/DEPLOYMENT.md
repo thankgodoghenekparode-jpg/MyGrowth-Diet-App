@@ -267,7 +267,11 @@ origin (with scheme, no trailing slash).
 - **Development/CI:** `EMAIL_PROVIDER=console` logs verification/reset links to
   stdout — no external service needed.
 - **Production:** set `EMAIL_PROVIDER=resend`, `RESEND_API_KEY`, and a verified
-  `EMAIL_FROM`. Links use `APP_BASE_URL`.
+  `EMAIL_FROM`. Set `FRONTEND_URL` to the public Flutter web origin so verification
+  and password reset links open the app. Keep `EMAIL_VERIFICATION_REQUIRED=true`.
+- Run the new Prisma migration before deploying the API. Run the standalone worker
+  (or the configured cron endpoint) continuously so reminder, summary, subscription
+  expiry, and failed-email retry jobs run on schedule.
 
 No email credentials are required for the app to boot; without them (console
 mode) users simply won't receive mail.

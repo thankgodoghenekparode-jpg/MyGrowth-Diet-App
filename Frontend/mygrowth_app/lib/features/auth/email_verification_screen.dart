@@ -16,9 +16,10 @@ import 'login_screen.dart';
 /// Completes signup by checking the 6-digit code emailed to the new member.
 /// No session exists until this screen succeeds.
 class EmailVerificationScreen extends ConsumerStatefulWidget {
-  const EmailVerificationScreen({super.key, required this.email});
+  const EmailVerificationScreen({super.key, required this.email, this.token});
 
   final String email;
+  final String? token;
 
   @override
   ConsumerState<EmailVerificationScreen> createState() =>
@@ -31,6 +32,8 @@ class _EmailVerificationScreenState
   final _code = TextEditingController();
   Timer? _resendTimer;
   bool _busy = false;
+  bool _linkVerified = false;
+  String? _linkError;
   bool _resending = false;
   int _resendIn = 0;
 
@@ -38,6 +41,31 @@ class _EmailVerificationScreenState
   void initState() {
     super.initState();
     if (widget.email.isNotEmpty) _startCooldown(60);
+    if (widget.token?.isNotEmpty == true) Future.microtask(_verifyLink);
+  }
+
+  Future<void> _verifyLink() async {
+    if (!mounted) return;
+    setState(() => _busy = true);
+    try {
+      await ref
+          .read(authControllerProvider.notifier)
+          .verifyEmailLink(widget.token!);
+      if (mounted) setState(() => _linkVerified = true);
+    } on ApiException catch (e) {
+      if (mounted) {
+        setState(() => _linkError = e.fieldError ?? e.message);
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(
+          () => _linkError =
+              'Unable to verify this link. Request a fresh code or link.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   @override
@@ -116,6 +144,7 @@ class _EmailVerificationScreenState
   @override
   Widget build(BuildContext context) {
     final hasEmail = widget.email.isNotEmpty;
+    final hasLink = widget.token?.isNotEmpty == true;
     return AuthScaffold(
       title: 'Verify your email',
       footer: Wrap(
@@ -132,7 +161,34 @@ class _EmailVerificationScreenState
           ),
         ],
       ),
-      child: !hasEmail
+      child: hasLink
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Icon(
+                  _linkVerified
+                      ? Icons.mark_email_read_outlined
+                      : Icons.verified_user_outlined,
+                  size: 42,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  _busy
+                      ? 'Verifying your email link…'
+                      : _linkVerified
+                      ? 'Your email is verified. You can now sign in.'
+                      : (_linkError ?? 'Verification link could not be used.'),
+                ),
+                const SizedBox(height: AppSpacing.lg),
+                AppButton(
+                  label: _linkVerified ? 'Sign in' : 'Back to sign in',
+                  expand: true,
+                  busy: _busy,
+                  onPressed: _busy ? null : () => context.go('/login'),
+                ),
+              ],
+            )
+          : !hasEmail
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

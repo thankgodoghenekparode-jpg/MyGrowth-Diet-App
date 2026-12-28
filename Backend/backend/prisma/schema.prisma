@@ -214,14 +214,25 @@ enum MaterialVisibility {
 
 enum NotificationEventType {
   welcome_verification
+  password_changed
+  new_device_login
   membership_approved
   programme_published
   material_published
   daily_activity_reminder
+  prayer_reminder
+  missed_check_in
   weekly_report_reminder
   monthly_report_reminder
   quarterly_review_reminder
   annual_reflection_reminder
+  weekly_progress_summary
+  streak_milestone
+  goal_completed
+  partner_comment
+  payment_successful
+  payment_failed
+  subscription_ending_soon
   new_announcement
   partner_request_received
   partner_request_accepted
@@ -315,6 +326,7 @@ model User {
   annualLetters         AnnualLetter[]
   testimonies           Testimony[]
   notifications         Notification[]
+  loginDevices          LoginDevice[]
   notificationPref      NotificationPreference?
   programmesCreated     Programme[]          @relation("ProgrammeCreator")
   programmesUpdated     Programme[]          @relation("ProgrammeUpdater")
@@ -1100,6 +1112,8 @@ model Notification {
   channel      NotificationChannel   @default(IN_APP)
   deliveryStatus DeliveryStatus      @default(NOT_NEEDED)
   deliveryError  String?
+  deliveryAttempts Int @default(0)
+  deliveryNextAttemptAt DateTime?
   readAt       DateTime?
   emailSentAt  DateTime?
   createdAt    DateTime              @default(now())
@@ -1109,14 +1123,17 @@ model Notification {
   @@unique([userId, eventType, eventKey])
   @@index([userId, readAt])
   @@index([userId, createdAt])
+  @@index([deliveryStatus, deliveryNextAttemptAt])
 }
 
 model NotificationPreference {
   id             String   @id @default(uuid()) @db.Uuid
   userId         String   @unique @db.Uuid
   emailEnabled   Boolean  @default(true)
+  emailCategories Json @default("{}")
   inAppEnabled   Boolean  @default(true)
   dailyReminderEnabled Boolean @default(true)
+  phoneRemindersEnabled Boolean @default(false)
   dailyReminderTime String @default("06:00")
   weeklyReminderEnabled Boolean @default(true)
   monthlyReminderEnabled Boolean @default(true)
@@ -1130,6 +1147,20 @@ model NotificationPreference {
   updatedAt     DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model LoginDevice {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @db.Uuid
+  fingerprint String
+  label       String
+  firstSeenAt DateTime @default(now())
+  lastSeenAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, fingerprint])
+  @@index([userId, lastSeenAt])
 }
 
 model Announcement {

@@ -35,11 +35,18 @@ class _DailyDietViewState extends ConsumerState<_DailyDietView> {
   static DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 
   DateTime _selected = _dateOnly(appToday());
+  DateTime _lastObservedToday = _dateOnly(appToday());
 
   @override
   Widget build(BuildContext context) {
     final programme = ref.watch(currentProgrammeProvider);
-    final today = _dateOnly(appToday());
+    final today = _dateOnly(ref.watch(appTodayProvider).value ?? appToday());
+    if (!DateUtils.isSameDay(_lastObservedToday, today)) {
+      if (DateUtils.isSameDay(_selected, _lastObservedToday)) {
+        _selected = today;
+      }
+      _lastObservedToday = today;
+    }
     final programmeStart = programme.maybeWhen(
       data: (p) => p?.startDate == null ? null : _dateOnly(p!.startDate!),
       orElse: () => null,

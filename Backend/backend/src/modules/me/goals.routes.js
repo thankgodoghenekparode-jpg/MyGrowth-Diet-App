@@ -8,6 +8,7 @@ import { assertOwner } from '../../middleware/auth.js';
 import { getSetting } from '../../lib/settings.js';
 import { DateTime } from 'luxon';
 import { weekKey, monthKey } from '../../lib/dates.js';
+import { notify } from '../../services/notifications.js';
 
 const router = Router();
 
@@ -224,8 +225,26 @@ router.patch(
     if (body.status === 'COMPLETED' && goal.targetQuantity != null) {
       body.currentProgress = goal.targetQuantity;
     }
+    if (
+      goal.status !== 'COMPLETED' &&
+      goal.targetQuantity != null &&
+      body.currentProgress != null &&
+      body.currentProgress >= goal.targetQuantity
+    ) {
+      body.status = 'COMPLETED';
+    }
 
     const updated = await prisma.personalGoal.update({ where: { id: goal.id }, data: body });
+    if (goal.status !== 'COMPLETED' && updated.status === 'COMPLETED') {
+      await notify({
+        userId: req.user.id,
+        eventType: 'goal_completed',
+        eventKey: goal.id,
+        title: `Goal completed: ${goal.title}`,
+        body: `You completed your goal “${goal.title}”. Take a moment to celebrate your progress and set your next step.`,
+        data: { goalId: goal.id, link: '/goals' },
+      });
+    }
     const shaped = goalShape(updated);
     res.json({ ...shaped, goal: shaped });
   })

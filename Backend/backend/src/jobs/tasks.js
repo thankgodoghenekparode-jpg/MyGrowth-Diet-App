@@ -1,5 +1,5 @@
 import prisma from '../db/index.js';
-import { notify } from '../services/notifications.js';
+import { notify, retryFailedNotificationEmails } from '../services/notifications.js';
 import { DateTime } from 'luxon';
 import {
   weekKey,
@@ -49,7 +49,7 @@ export async function dailyActivityReminders(now = DateTime.now()) {
     const local = now.setZone(user.timezone || DEFAULT_TZ);
     const minutesNow = local.hour * 60 + local.minute;
     const pref = await prefFor(user.id, cache);
-    if (!pref.dailyReminderEnabled || !pref.inAppEnabled) continue;
+    if (!pref.dailyReminderEnabled) continue;
     if (minutesNow < hhmmToMinutes(pref.dailyReminderTime)) continue;
     if (inQuietHours(pref, minutesNow)) continue;
 
@@ -58,11 +58,20 @@ export async function dailyActivityReminders(now = DateTime.now()) {
       userId: user.id,
       eventType: 'daily_activity_reminder',
       eventKey,
-      title: "Today's devotion",
-      body: 'Take a moment to read your devotion and continue your daily growth plan.',
-      data: { date: eventKey, link: '/devotion' },
+      title: "Time for today's Bible reading",
+      body: 'Take a moment to read today’s Bible passage and continue your growth plan.',
+      data: { date: eventKey, link: '/bible' },
     });
     if (n) created += 1;
+    const prayer = await notify({
+      userId: user.id,
+      eventType: 'prayer_reminder',
+      eventKey,
+      title: 'Time for prayer',
+      body: 'Set aside a few quiet minutes for prayer today.',
+      data: { date: eventKey, link: '/today-diet' },
+    });
+    if (prayer) created += 1;
   }
   return created;
 }
@@ -82,7 +91,7 @@ export async function weeklyReportReminders(now = DateTime.now()) {
     const minutesNow = local.hour * 60 + local.minute;
     if (minutesNow < 17 * 60) continue;
     const pref = await prefFor(user.id, cache);
-    if (!pref.weeklyReminderEnabled || !pref.inAppEnabled) continue;
+    if (!pref.weeklyReminderEnabled) continue;
     if (inQuietHours(pref, minutesNow)) continue;
 
     const key = weekKey(local.toFormat('yyyy-MM-dd'), user.timezone || DEFAULT_TZ);
@@ -120,7 +129,7 @@ export async function monthlyReportReminders(now = DateTime.now()) {
     const minutesNow = local.hour * 60 + local.minute;
     if (minutesNow < 17 * 60) continue;
     const pref = await prefFor(user.id, cache);
-    if (!pref.monthlyReminderEnabled || !pref.inAppEnabled) continue;
+    if (!pref.monthlyReminderEnabled) continue;
     if (inQuietHours(pref, minutesNow)) continue;
 
     const key = monthKey(local.toFormat('yyyy-MM-dd'), user.timezone || DEFAULT_TZ);
@@ -157,7 +166,7 @@ export async function quarterlyReviewReminders(now = DateTime.now()) {
     if (![1, 4, 7, 10].includes(local.month) || local.day !== 1) continue;
     if (local.hour < 9) continue;
     const pref = await prefFor(user.id, cache);
-    if (!pref.quarterlyReminderEnabled || !pref.inAppEnabled) continue;
+    if (!pref.quarterlyReminderEnabled) continue;
 
     const prevKey = previousQuarterKey(local.toFormat('yyyy-MM-dd'), user.timezone || DEFAULT_TZ);
     const existing = await prisma.report.findFirst({
@@ -192,7 +201,7 @@ export async function annualReflectionReminders(now = DateTime.now()) {
     const local = now.setZone(user.timezone || DEFAULT_TZ);
     if (local.month !== 12 || local.day !== 26 || local.hour < 9) continue;
     const pref = await prefFor(user.id, cache);
-    if (!pref.annualReminderEnabled || !pref.inAppEnabled) continue;
+    if (!pref.annualReminderEnabled) continue;
 
     const year = String(local.year);
     const existing = await prisma.report.findFirst({
@@ -244,7 +253,6 @@ export async function prayerSessionReminders(now = DateTime.now()) {
     const cache = new Map();
     for (const userId of [s.partnership.userAId, s.partnership.userBId]) {
       const pref = await prefFor(userId, cache);
-      if (!pref.inAppEnabled) continue;
       const n = await notify({
         userId,
         eventType: 'session_upcoming',
@@ -255,6 +263,92 @@ export async function prayerSessionReminders(now = DateTime.now()) {
       });
       if (n) created += 1;
     }
+  }
+  return created;
+}
+
+/** Send a daily missed check-in nudge after 20:00 in each member's timezone. */
+export async function missedCheckInReminders(now = DateTime.now()) {
+  const users = await prisma.user.findMany({
+    where: { status: 'ACTIVE', role: { in: ['MEMBER', 'ADMIN', 'MAIN_ADMIN'] } },
+    select: { id: true, timezone: true },
+  });
+  let created = 0;
+  for (const user of users) {
+    const local = now.setZone(user.timezone || DEFAULT_TZ);
+    if (local.hour < 20) continue;
+    const day = local.toFormat('yyyy-MM-dd');
+    const dayDate = new Date(`${day}T00:00:00.000Z`);
+    const checkedIn = await prisma.userActivityRecord.findFirst({
+      where: { userId: user.id, status: 'COMPLETED', date: dayDate },
+      select: { id: true },
+    });
+    if (checkedIn) continue;
+    const pref = await prefFor(user.id, new Map());
+    if (!pref.dailyReminderEnabled || inQuietHours(pref, local.hour * 60 + local.minute)) continue;
+    const n = await notify({
+      userId: user.id,
+      eventType: 'missed_check_in',
+      eventKey: day,
+      title: 'Your daily check-in is still open',
+      body: 'You have not marked a daily activity complete today. Take a moment to check in when you can.',
+      data: { date: day, link: '/today-diet' },
+    });
+    if (n) created += 1;
+  }
+  return created;
+}
+
+/** Weekly member progress summary, Monday morning in the member's timezone. */
+export async function weeklyProgressSummaries(now = DateTime.now()) {
+  const users = await prisma.user.findMany({
+    where: { status: 'ACTIVE', role: 'MEMBER' },
+    select: { id: true, timezone: true },
+  });
+  let created = 0;
+  for (const user of users) {
+    const zone = user.timezone || DEFAULT_TZ;
+    const local = now.setZone(zone);
+    if (local.weekday !== 1 || local.hour < 9) continue;
+    const pref = await prefFor(user.id, new Map());
+    if (pref.summaryPreference !== 'weekly' || inQuietHours(pref, local.hour * 60 + local.minute)) continue;
+    const week = weekKey(local.toFormat('yyyy-MM-dd'), zone);
+    const start = local.startOf('week').toJSDate();
+    const count = await prisma.userActivityRecord.count({
+      where: { userId: user.id, status: 'COMPLETED', completedAt: { gte: start, lte: local.toJSDate() } },
+    });
+    const n = await notify({
+      userId: user.id,
+      eventType: 'weekly_progress_summary',
+      eventKey: week,
+      title: 'Your weekly growth summary',
+      body: `You completed ${count} ${count === 1 ? 'activity' : 'activities'} this week. Keep building steady habits in prayer, Bible reading, and your goals.`,
+      data: { weekKey: week, completedActivities: count, link: '/home' },
+    });
+    if (n) created += 1;
+  }
+  return created;
+}
+
+/** One reminder per expiring access period, seven days before it ends. */
+export async function subscriptionEndingReminders(now = new Date()) {
+  const nowDate = now instanceof Date ? now : now.toJSDate();
+  const soon = new Date(nowDate.getTime() + 7 * 24 * 60 * 60 * 1000);
+  const accesses = await prisma.monthlyAccess.findMany({
+    where: { expiresAt: { gt: nowDate, lte: soon } },
+    select: { userId: true, expiresAt: true },
+  });
+  let created = 0;
+  for (const access of accesses) {
+    const n = await notify({
+      userId: access.userId,
+      eventType: 'subscription_ending_soon',
+      eventKey: access.expiresAt.toISOString(),
+      title: 'Your subscription is ending soon',
+      body: `Your MyGrowth access ends on ${DateTime.fromJSDate(access.expiresAt).toFormat('LLLL d, yyyy')}. Renew before then to keep your member access.`,
+      data: { expiresAt: access.expiresAt.toISOString(), link: '/subscription' },
+    });
+    if (n) created += 1;
   }
   return created;
 }
@@ -278,6 +372,9 @@ export async function runAllReminderTasks(now = DateTime.now()) {
     quarterlyReviewReminders,
     annualReflectionReminders,
     prayerSessionReminders,
+    missedCheckInReminders,
+    weeklyProgressSummaries,
+    subscriptionEndingReminders,
   };
   for (const [name, fn] of Object.entries(tasks)) {
     try {
@@ -286,6 +383,12 @@ export async function runAllReminderTasks(now = DateTime.now()) {
       logger.error(`task ${name} failed`, err?.message);
       results[name] = `error: ${err?.message}`;
     }
+  }
+  try {
+    results.retryNotificationEmails = await retryFailedNotificationEmails(now.toJSDate());
+  } catch (err) {
+    logger.error('task retryNotificationEmails failed', err?.message);
+    results.retryNotificationEmails = `error: ${err?.message}`;
   }
   try {
     results.cleanupExpiredTokens = await cleanupExpiredTokens();

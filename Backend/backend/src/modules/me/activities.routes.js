@@ -6,6 +6,8 @@ import { validate, dateSchema, uuidSchema } from '../../lib/validate.js';
 import { assertOwner, requireMonthlyAccess } from '../../middleware/auth.js';
 import { dateFromISO, isoDate } from '../../lib/dates.js';
 import { resolveProgrammeForDate, resolveMonthlyPlan, monthOf, yearOf } from '../../lib/programme.js';
+import { DateTime } from 'luxon';
+import { notify } from '../../services/notifications.js';
 
 const router = Router();
 
@@ -322,6 +324,38 @@ router.patch(
     if (body.status && body.status !== 'COMPLETED') data.completedAt = null;
 
     const updated = await prisma.userActivityRecord.update({ where: { id: record.id }, data });
+    if (body.status === 'COMPLETED' && record.status !== 'COMPLETED') {
+      const zone = req.user.timezone || 'Africa/Lagos';
+      const completedDays = await prisma.userActivityRecord.findMany({
+        where: {
+          userId: req.user.id,
+          status: 'COMPLETED',
+          date: { gte: new Date(Date.now() - 370 * 24 * 60 * 60 * 1000) },
+        },
+        select: { date: true },
+        distinct: ['date'],
+      });
+      const daySet = new Set(completedDays.map((item) => DateTime.fromJSDate(item.date, { zone: 'utc' }).toFormat('yyyy-MM-dd')));
+      let cursor = DateTime.now().setZone(zone).startOf('day');
+      const today = cursor.toFormat('yyyy-MM-dd');
+      if (!daySet.has(today)) cursor = cursor.minus({ days: 1 });
+      let streak = 0;
+      while (daySet.has(cursor.toFormat('yyyy-MM-dd'))) {
+        streak += 1;
+        cursor = cursor.minus({ days: 1 });
+      }
+      if ([7, 14, 30, 60, 100, 365].includes(streak)) {
+        const milestoneDate = daySet.has(today) ? today : DateTime.fromJSDate(record.date, { zone: 'utc' }).toFormat('yyyy-MM-dd');
+        await notify({
+          userId: req.user.id,
+          eventType: 'streak_milestone',
+          eventKey: `${milestoneDate}:${streak}`,
+          title: `${streak}-day growth streak reached!`,
+          body: `You completed at least one daily activity for ${streak} consecutive days. Keep going.`,
+          data: { streak, date: milestoneDate, link: '/home' },
+        });
+      }
+    }
     res.json({ record: recordShape(updated) });
   })
 );

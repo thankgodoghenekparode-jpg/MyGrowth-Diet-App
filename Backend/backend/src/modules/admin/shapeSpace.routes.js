@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import prisma from '../../db/index.js';
+import { notify } from '../../services/notifications.js';
 import { asyncHandler, errors } from '../../lib/errors.js';
 import { validate, uuidSchema } from '../../lib/validate.js';
 
@@ -212,6 +213,17 @@ adminShapeSpaceRouter.post('/conversations/:id/reply', validate({
     where: { id: conversation.id },
     data: { lastMessageAt: new Date(), status: 'OPEN' },
   });
+
+  if (conversation.memberId !== req.user.id) {
+    await notify({
+      userId: conversation.memberId,
+      eventType: 'partner_comment',
+      eventKey: message.id,
+      title: 'A ministry leader replied to your question',
+      body: 'A ministry leader added a reply to your community question.',
+      data: { conversationId: conversation.id, link: `/shape-space/questions/${conversation.id}` },
+    });
+  }
 
   res.status(201).json({
     message: {

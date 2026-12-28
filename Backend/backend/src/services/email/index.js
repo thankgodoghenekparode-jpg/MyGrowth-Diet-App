@@ -26,6 +26,16 @@ export function verificationOtpEmail(to, code, minutes = 10) {
   };
 }
 
+export function verificationSetupEmail(to, link, code, minutes = 10) {
+  return {
+    to,
+    subject: 'Verify your email - MyGrowth Diet App',
+    text: `Welcome to MyGrowth Diet App.\n\nVerify using this link (valid for 24 hours):\n${link}\n\nOr enter this 6-digit code in the app: ${code} (valid for ${minutes} minutes).\n\nIf you did not create this account, ignore this message.`,
+    html: `<p>Welcome to <strong>MyGrowth Diet App</strong>.</p><p><a href="${link}">Verify your email address</a> (valid for 24 hours).</p><p>Or enter this 6-digit code in the app: <strong style="font-size:22px;letter-spacing:3px">${code}</strong> (valid for ${minutes} minutes).</p><p>If you did not create this account, ignore this message.</p>`,
+    otp: code,
+  };
+}
+
 export function passwordResetEmail(to, link) {
   return {
     to,
@@ -134,6 +144,7 @@ export default {
   sendEmail,
   verificationEmail,
   verificationOtpEmail,
+  verificationSetupEmail,
   passwordResetEmail,
   notificationEmail,
 };

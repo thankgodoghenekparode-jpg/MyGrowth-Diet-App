@@ -4,8 +4,21 @@ import prisma from '../../db/index.js';
 import config from '../../config/index.js';
 import { asyncHandler, errors } from '../../lib/errors.js';
 import { requireAuth } from '../../middleware/auth.js';
+import { notify } from '../../services/notifications.js';
 
 const router = Router();
+
+async function notifyGivingPayment(tx, eventType, title, body) {
+  if (!tx?.userId) return;
+  await notify({
+    userId: tx.userId,
+    eventType,
+    eventKey: tx.paymentReference,
+    title,
+    body,
+    data: { paymentReference: tx.paymentReference, link: '/giving' },
+  });
+}
 
 // Donations may be made by guests, while a valid member session is attached
 // when one is supplied so the transaction appears in that member's history.
@@ -110,6 +123,12 @@ router.post('/webhook', asyncHandler(async (req, res) => {
             receiptNumber,
           },
         });
+        await notifyGivingPayment(
+          tx,
+          'payment_successful',
+          'Payment successful',
+          `Your giving payment of ₦${Number(tx.amount).toLocaleString()} was received. Thank you for your support.`,
+        );
       }
     }
   }
@@ -171,6 +190,12 @@ router.post('/initialize', optionalAuth, asyncHandler(async (req, res) => {
   const checkoutUrl = result.responseBody?.checkoutUrl;
   if (!response.ok || !result.requestSuccessful || !checkoutUrl) {
     await prisma.givingTransaction.update({ where: { id: tx.id }, data: { status: 'FAILED' } });
+    await notifyGivingPayment(
+      tx,
+      'payment_failed',
+      'Payment could not be started',
+      'We could not open the payment page. Please try again. No successful payment was recorded.',
+    );
     throw errors.internal('Could not start the payment checkout', 'PAYMENT_PROVIDER_ERROR');
   }
 
@@ -212,6 +237,12 @@ router.post('/verify/:reference', asyncHandler(async (req, res) => {
         receiptNumber,
       },
     });
+    await notifyGivingPayment(
+      updated,
+      'payment_successful',
+      'Payment successful',
+      `Your giving payment of ₦${Number(updated.amount).toLocaleString()} was received. Thank you for your support.`,
+    );
     return res.json({ data: {
       paid: true,
       receiptNumber: updated.receiptNumber,
@@ -224,10 +255,18 @@ router.post('/verify/:reference', asyncHandler(async (req, res) => {
   }
 
   if (['FAILED', 'EXPIRED', 'REVERSED'].includes(result.paymentStatus)) {
-    await prisma.givingTransaction.updateMany({
+    const changed = await prisma.givingTransaction.updateMany({
       where: { id: tx.id, status: 'PENDING' },
       data: { status: 'FAILED' },
     });
+    if (changed.count) {
+      await notifyGivingPayment(
+        tx,
+        'payment_failed',
+        'Payment was not completed',
+        `Your giving payment could not be completed (${result.paymentStatus.toLowerCase()}). If you were charged, please contact support.`,
+      );
+    }
   }
   res.json({ data: { paid: false, status: result.paymentStatus } });
 }));

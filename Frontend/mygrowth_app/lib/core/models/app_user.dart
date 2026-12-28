@@ -41,19 +41,19 @@ class AppUser {
   bool get canUseAdminArea => isAdmin && (isMainAdmin || adminAccessActive);
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'email': email,
-        'role': role,
-        'status': status,
-        'phone': phone,
-        'timeZone': timeZone,
-        'emailVerified': emailVerified,
-        'adminAccessActive': adminAccessActive,
-        'bio': bio,
-        'avatarUrl': avatarUrl,
-        'createdAt': joinedAt?.toIso8601String(),
-      };
+    'id': id,
+    'name': name,
+    'email': email,
+    'role': role,
+    'status': status,
+    'phone': phone,
+    'timeZone': timeZone,
+    'emailVerified': emailVerified,
+    'adminAccessActive': adminAccessActive,
+    'bio': bio,
+    'avatarUrl': avatarUrl,
+    'createdAt': joinedAt?.toIso8601String(),
+  };
 
   String get initials {
     final parts = name.trim().split(RegExp(r'\s+'));
@@ -75,7 +75,8 @@ class AppUser {
       status: (json['status'] ?? 'ACTIVE') as String,
       phone: (json['phone'] ?? profile?['phone']) as String?,
       timeZone:
-          (json['timeZone'] ?? profile?['timeZone'] ?? 'Africa/Lagos') as String,
+          (json['timeZone'] ?? profile?['timeZone'] ?? 'Africa/Lagos')
+              as String,
       emailVerified: (json['emailVerified'] ?? false) as bool,
       adminAccessActive: (json['adminAccessActive'] ?? false) as bool,
       bio: (json['bio'] ?? profile?['bio']) as String?,
@@ -91,7 +92,14 @@ class AppUser {
 class NotificationPrefs {
   const NotificationPrefs({
     this.emailEnabled = true,
+    this.emailAccount = true,
+    this.emailReminders = false,
+    this.emailProgress = false,
+    this.emailAccountability = false,
+    this.emailAnnouncements = false,
+    this.emailPayments = true,
     this.dailyReminderEnabled = true,
+    this.phoneRemindersEnabled = false,
     this.dailyReminderTime = '06:00',
     this.weeklyReportReminder = true,
     this.monthlyReportReminder = true,
@@ -104,7 +112,14 @@ class NotificationPrefs {
   });
 
   final bool emailEnabled;
+  final bool emailAccount;
+  final bool emailReminders;
+  final bool emailProgress;
+  final bool emailAccountability;
+  final bool emailAnnouncements;
+  final bool emailPayments;
   final bool dailyReminderEnabled;
+  final bool phoneRemindersEnabled;
   final String dailyReminderTime;
   final bool weeklyReportReminder;
   final bool monthlyReportReminder;
@@ -118,7 +133,16 @@ class NotificationPrefs {
   factory NotificationPrefs.fromJson(Map<String, dynamic> json) {
     return NotificationPrefs(
       emailEnabled: (json['emailEnabled'] ?? true) as bool,
+      emailAccount: (json['emailCategories']?['account'] ?? true) as bool,
+      emailReminders: (json['emailCategories']?['reminders'] ?? false) as bool,
+      emailProgress: (json['emailCategories']?['progress'] ?? false) as bool,
+      emailAccountability:
+          (json['emailCategories']?['accountability'] ?? false) as bool,
+      emailAnnouncements:
+          (json['emailCategories']?['announcements'] ?? false) as bool,
+      emailPayments: (json['emailCategories']?['payments'] ?? true) as bool,
       dailyReminderEnabled: (json['dailyReminderEnabled'] ?? true) as bool,
+      phoneRemindersEnabled: (json['phoneRemindersEnabled'] ?? false) as bool,
       dailyReminderTime: (json['dailyReminderTime'] ?? '06:00') as String,
       weeklyReportReminder: (json['weeklyReportReminder'] ?? true) as bool,
       monthlyReportReminder: (json['monthlyReportReminder'] ?? true) as bool,
@@ -132,16 +156,25 @@ class NotificationPrefs {
   }
 
   Map<String, dynamic> toJson() => {
-        'emailEnabled': emailEnabled,
-        'dailyReminderEnabled': dailyReminderEnabled,
-        'dailyReminderTime': dailyReminderTime,
-        'weeklyReportReminder': weeklyReportReminder,
-        'monthlyReportReminder': monthlyReportReminder,
-        'sessionReminders': sessionReminders,
-        'sessionReminderMinutes': sessionReminderMinutes,
-        'quietHoursStart': quietHoursStart,
-        'quietHoursEnd': quietHoursEnd,
-        'timeZone': timeZone,
-        'summaryFrequency': summaryFrequency,
-      };
+    'emailEnabled': emailEnabled,
+    'emailCategories': {
+      'account': emailAccount,
+      'reminders': emailReminders,
+      'progress': emailProgress,
+      'accountability': emailAccountability,
+      'announcements': emailAnnouncements,
+      'payments': emailPayments,
+    },
+    'dailyReminderEnabled': dailyReminderEnabled,
+    'phoneRemindersEnabled': phoneRemindersEnabled,
+    'dailyReminderTime': dailyReminderTime,
+    'weeklyReportReminder': weeklyReportReminder,
+    'monthlyReportReminder': monthlyReportReminder,
+    'sessionReminders': sessionReminders,
+    'sessionReminderMinutes': sessionReminderMinutes,
+    'quietHoursStart': quietHoursStart,
+    'quietHoursEnd': quietHoursEnd,
+    'timeZone': timeZone,
+    'summaryFrequency': summaryFrequency,
+  };
 }

@@ -34,7 +34,7 @@ router.get(
   }),
   asyncHandler(async (req, res) => {
     const { page, pageSize, unreadOnly, eventType } = req.valid.query;
-    const where = { userId: req.user.id };
+    const where = { userId: req.user.id, channel: 'IN_APP' };
     if (unreadOnly) where.readAt = null;
     if (eventType) where.eventType = eventType;
 
@@ -45,7 +45,7 @@ router.get(
         page,
         pageSize,
       }),
-      prisma.notification.count({ where: { userId: req.user.id, readAt: null } }),
+      prisma.notification.count({ where: { userId: req.user.id, channel: 'IN_APP', readAt: null } }),
     ]);
 
     res.json({ data: result.data.map(notificationShape), meta: result.meta, unreadCount });

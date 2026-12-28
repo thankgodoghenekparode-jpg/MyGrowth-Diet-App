@@ -114,8 +114,17 @@ router.patch(
 
 const prefSchema = z.object({
   emailEnabled: z.boolean().optional(),
+  emailCategories: z.object({
+    account: z.boolean().optional(),
+    reminders: z.boolean().optional(),
+    progress: z.boolean().optional(),
+    accountability: z.boolean().optional(),
+    announcements: z.boolean().optional(),
+    payments: z.boolean().optional(),
+  }).strict().optional(),
   inAppEnabled: z.boolean().optional(),
   dailyReminderEnabled: z.boolean().optional(),
+  phoneRemindersEnabled: z.boolean().optional(),
   dailyReminderTime: z
     .string()
     .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Expected HH:mm')
@@ -148,6 +157,15 @@ function prefShape(pref, user) {
   if (!pref) return null;
   return {
     ...pref,
+    emailCategories: {
+      account: true,
+      reminders: false,
+      progress: false,
+      accountability: false,
+      announcements: false,
+      payments: true,
+      ...(pref.emailCategories && typeof pref.emailCategories === 'object' ? pref.emailCategories : {}),
+    },
     weeklyReportReminder: pref.weeklyReminderEnabled,
     monthlyReportReminder: pref.monthlyReminderEnabled,
     sessionReminders: (pref.sessionReminderMinutes ?? 30) > 0,
@@ -161,6 +179,7 @@ function prefUpdateData(body) {
   if (body.emailEnabled !== undefined) data.emailEnabled = body.emailEnabled;
   if (body.inAppEnabled !== undefined) data.inAppEnabled = body.inAppEnabled;
   if (body.dailyReminderEnabled !== undefined) data.dailyReminderEnabled = body.dailyReminderEnabled;
+  if (body.phoneRemindersEnabled !== undefined) data.phoneRemindersEnabled = body.phoneRemindersEnabled;
   if (body.dailyReminderTime !== undefined) data.dailyReminderTime = body.dailyReminderTime;
   if (body.weeklyReminderEnabled !== undefined) data.weeklyReminderEnabled = body.weeklyReminderEnabled;
   if (body.monthlyReminderEnabled !== undefined) data.monthlyReminderEnabled = body.monthlyReminderEnabled;
@@ -186,6 +205,13 @@ const getPreferences = asyncHandler(async (req, res) => {
 
 const updatePreferences = asyncHandler(async (req, res) => {
   const data = prefUpdateData(req.valid.body);
+  if (req.valid.body.emailCategories) {
+    const current = await prisma.notificationPreference.findUnique({ where: { userId: req.user.id } });
+    data.emailCategories = {
+      ...(current?.emailCategories && typeof current.emailCategories === 'object' ? current.emailCategories : {}),
+      ...req.valid.body.emailCategories,
+    };
+  }
   const preference = await prisma.notificationPreference.upsert({
     where: { userId: req.user.id },
     create: { userId: req.user.id, ...data },

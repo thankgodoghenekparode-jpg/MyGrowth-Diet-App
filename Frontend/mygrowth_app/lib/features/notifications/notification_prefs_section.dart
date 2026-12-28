@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/auth/auth_controller.dart';
 import '../../core/models/app_user.dart';
 import '../../core/network/api_client.dart';
+import '../../core/notifications/phone_reminder_service.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_buttons.dart';
 import '../../core/widgets/app_text_field.dart';
@@ -11,8 +14,7 @@ import '../../core/widgets/feedback_states.dart';
 import '../../core/widgets/toast.dart';
 
 /// The member's notification preferences (GET/PUT `/me/notification-preferences`).
-final notificationPrefsProvider =
-    FutureProvider.autoDispose<NotificationPrefs>(
+final notificationPrefsProvider = FutureProvider.autoDispose<NotificationPrefs>(
   (ref) async {
     final client = ref.watch(apiClientProvider);
     // Don't attempt a network call when the session has no token (e.g. offline
@@ -51,7 +53,14 @@ class _NotificationPrefsSectionState
   final _reminderTime = TextEditingController();
   final _sessionMinutes = TextEditingController();
   bool _emailEnabled = true;
+  bool _emailAccount = true;
+  bool _emailReminders = true;
+  bool _emailProgress = true;
+  bool _emailAccountability = true;
+  bool _emailAnnouncements = true;
+  bool _emailPayments = true;
   bool _dailyReminderEnabled = true;
+  bool _phoneRemindersEnabled = false;
   bool _weeklyReportReminder = true;
   bool _monthlyReportReminder = true;
   bool _sessionReminders = true;
@@ -68,7 +77,22 @@ class _NotificationPrefsSectionState
 
   void _initFrom(NotificationPrefs prefs) {
     _emailEnabled = prefs.emailEnabled;
+    _emailAccount = prefs.emailAccount;
+    _emailReminders = prefs.emailReminders;
+    _emailProgress = prefs.emailProgress;
+    _emailAccountability = prefs.emailAccountability;
+    _emailAnnouncements = prefs.emailAnnouncements;
+    _emailPayments = prefs.emailPayments;
     _dailyReminderEnabled = prefs.dailyReminderEnabled;
+    _phoneRemindersEnabled = prefs.phoneRemindersEnabled;
+    unawaited(
+      PhoneReminderService.instance.sync(
+        dailyEnabled: prefs.dailyReminderEnabled,
+        phoneEnabled: prefs.phoneRemindersEnabled,
+        time: prefs.dailyReminderTime,
+        timeZone: prefs.timeZone,
+      ),
+    );
     _reminderTime.text = prefs.dailyReminderTime;
     _weeklyReportReminder = prefs.weeklyReportReminder;
     _monthlyReportReminder = prefs.monthlyReportReminder;
@@ -76,8 +100,8 @@ class _NotificationPrefsSectionState
     _sessionMinutes.text = '${prefs.sessionReminderMinutes}';
     _summaryFrequency =
         const ['DAILY', 'WEEKLY', 'OFF'].contains(prefs.summaryFrequency)
-            ? prefs.summaryFrequency
-            : 'DAILY';
+        ? prefs.summaryFrequency
+        : 'DAILY';
     _initialized = true;
   }
 
@@ -86,23 +110,42 @@ class _NotificationPrefsSectionState
     final client = ref.read(apiClientProvider);
     final prefs = NotificationPrefs(
       emailEnabled: _emailEnabled,
+      emailAccount: _emailAccount,
+      emailReminders: _emailReminders,
+      emailProgress: _emailProgress,
+      emailAccountability: _emailAccountability,
+      emailAnnouncements: _emailAnnouncements,
+      emailPayments: _emailPayments,
       dailyReminderEnabled: _dailyReminderEnabled,
+      phoneRemindersEnabled: _phoneRemindersEnabled,
       dailyReminderTime: _reminderTime.text.trim().isEmpty
           ? '06:00'
           : _reminderTime.text.trim(),
       weeklyReportReminder: _weeklyReportReminder,
       monthlyReportReminder: _monthlyReportReminder,
       sessionReminders: _sessionReminders,
-      sessionReminderMinutes:
-          int.tryParse(_sessionMinutes.text.trim()) ?? 30,
-      timeZone: ref.read(notificationPrefsProvider).value?.timeZone ??
-          'Africa/Lagos',
+      sessionReminderMinutes: int.tryParse(_sessionMinutes.text.trim()) ?? 30,
+      timeZone:
+          ref.read(notificationPrefsProvider).value?.timeZone ?? 'Africa/Lagos',
       summaryFrequency: _summaryFrequency,
     );
     try {
-      await client.put(
-        '/me/notification-preferences',
-        body: prefs.toJson(),
+      if (_phoneRemindersEnabled) {
+        final permissionGranted =
+            await PhoneReminderService.instance.requestPermission();
+        if (!permissionGranted) {
+          if (mounted) {
+            Toast.error(context, 'Allow notifications on your phone to turn this on.');
+          }
+          return;
+        }
+      }
+      await client.put('/me/notification-preferences', body: prefs.toJson());
+      await PhoneReminderService.instance.sync(
+        dailyEnabled: _dailyReminderEnabled,
+        phoneEnabled: _phoneRemindersEnabled,
+        time: prefs.dailyReminderTime,
+        timeZone: prefs.timeZone,
       );
       ref.invalidate(notificationPrefsProvider);
       if (mounted) Toast.success(context, 'Notification preferences saved.');
@@ -138,17 +181,68 @@ class _NotificationPrefsSectionState
           children: [
             AppSwitchRow(
               label: 'Email notifications',
-              subtitle: 'Receive updates by email as well.',
+              subtitle: 'Security and payment emails stay on by default.',
               value: _emailEnabled,
               onChanged: (v) => setState(() => _emailEnabled = v),
             ),
+            if (_emailEnabled) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                'Email categories',
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+              AppSwitchRow(
+                label: 'Account',
+                subtitle: 'Welcome, password changes, and new device sign-ins.',
+                value: _emailAccount,
+                onChanged: (v) => setState(() => _emailAccount = v),
+              ),
+              AppSwitchRow(
+                label: 'Reminders',
+                subtitle: 'Optional reminder emails. Phone and in-app reminders are separate.',
+                value: _emailReminders,
+                onChanged: (v) => setState(() => _emailReminders = v),
+              ),
+              AppSwitchRow(
+                label: 'Progress',
+                subtitle: 'Weekly summaries, streaks, and completed goals.',
+                value: _emailProgress,
+                onChanged: (v) => setState(() => _emailProgress = v),
+              ),
+              AppSwitchRow(
+                label: 'Accountability',
+                subtitle: 'Partner comments and reports due.',
+                value: _emailAccountability,
+                onChanged: (v) => setState(() => _emailAccountability = v),
+              ),
+              AppSwitchRow(
+                label: 'Announcements',
+                subtitle: 'Devotionals, programmes, events, and app updates.',
+                value: _emailAnnouncements,
+                onChanged: (v) => setState(() => _emailAnnouncements = v),
+              ),
+              AppSwitchRow(
+                label: 'Payments',
+                subtitle:
+                    'Successful or failed payments and subscription reminders.',
+                value: _emailPayments,
+                onChanged: (v) => setState(() => _emailPayments = v),
+              ),
+            ],
             AppSwitchRow(
-              label: 'Daily devotion reminder',
-              subtitle: 'A gentle reminder to read your devotion and daily plan.',
+              label: 'Daily Bible reading and prayer reminders',
+              subtitle: 'A gentle nudge for your Bible reading and prayer.',
               value: _dailyReminderEnabled,
               onChanged: (v) => setState(() => _dailyReminderEnabled = v),
             ),
             if (_dailyReminderEnabled) ...[
+              if (PhoneReminderService.instance.supported)
+                AppSwitchRow(
+                  label: 'Phone notifications',
+                  subtitle: 'Show this reminder even when MyGrowth is closed.',
+                  value: _phoneRemindersEnabled,
+                  onChanged: (v) => setState(() => _phoneRemindersEnabled = v),
+                ),
               AppTextField(
                 label: 'Daily reminder time (HH:MM)',
                 controller: _reminderTime,

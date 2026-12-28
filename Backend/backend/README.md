@@ -98,7 +98,7 @@ Copy `.env.example` to `.env`. **Never commit `.env`.** Full reference:
 | `TEST_DATABASE_URL` | `…/mygrowth_diet_plan_test` | Database used by `npm test` (migrated + truncated) |
 | `FRONTEND_URL` | `http://localhost:3000` | Primary client origin |
 | `CORS_ORIGINS` | `http://localhost:3000,http://localhost:5173,http://localhost:8080` | Comma-separated allowlist |
-| `APP_BASE_URL` | `http://localhost:4000` | Base URL for links in emails |
+| `APP_BASE_URL` | `http://localhost:4000` | Legacy API base URL; auth email links use `FRONTEND_URL` |
 | `JWT_ACCESS_SECRET` | dev placeholder | **Must** be a strong random value in production |
 | `JWT_REFRESH_SECRET` | dev placeholder | **Must** be a strong random value in production |
 | `JWT_ACCESS_TTL` | `15m` | Access-token lifetime |
@@ -110,7 +110,7 @@ Copy `.env.example` to `.env`. **Never commit `.env`.** Full reference:
 | `RESEND_API_KEY` | *(empty)* | Required only when `EMAIL_PROVIDER=resend` |
 | `BREVO_API_KEY` | *(empty)* | Required only when `EMAIL_PROVIDER=brevo` |
 | `EMAIL_FROM` | `MyGrowth Diet App <no-reply@mygrowth.local>` | From header |
-| `EMAIL_VERIFICATION_REQUIRED` | `false` | Temporary Brevo workaround: `false` skips OTP and starts the session at registration; set `true` to restore mandatory email OTP |
+| `EMAIL_VERIFICATION_REQUIRED` | `true` | Require new accounts to verify by email link or 6-digit OTP before sign-in |
 | `EMAIL_OTP_TTL_MINUTES` | `10` | Verification code lifetime |
 | `EMAIL_OTP_MAX_ATTEMPTS` | `5` | Wrong-code attempts before a resend is required |
 | `EMAIL_OTP_RESEND_SECONDS` | `60` | Resend cooldown |

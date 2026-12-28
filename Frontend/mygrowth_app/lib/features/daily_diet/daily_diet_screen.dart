@@ -45,11 +45,20 @@ class _DailyDietView extends ConsumerStatefulWidget {
 
 class _DailyDietViewState extends ConsumerState<_DailyDietView> {
   DateTime _selected = dailyDietDateOnly(appToday());
+  DateTime _lastObservedToday = dailyDietDateOnly(appToday());
   String? _handledInitialSectionKey;
 
   @override
   Widget build(BuildContext context) {
-    final today = dailyDietDateOnly(appToday());
+    final today = dailyDietDateOnly(
+      ref.watch(appTodayProvider).value ?? appToday(),
+    );
+    if (!DateUtils.isSameDay(_lastObservedToday, today)) {
+      if (DateUtils.isSameDay(_selected, _lastObservedToday)) {
+        _selected = today;
+      }
+      _lastObservedToday = today;
+    }
     final dateISO = dailyDietDateISO(_selected);
     final bundleAsync = ref.watch(dailyDietProvider(dateISO));
     final programmeAsync = ref.watch(currentProgrammeProvider);

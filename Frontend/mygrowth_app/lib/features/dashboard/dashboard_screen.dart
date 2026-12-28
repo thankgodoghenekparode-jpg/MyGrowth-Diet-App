@@ -101,10 +101,12 @@ class DashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(currentUserProvider);
     final programme = ref.watch(currentProgrammeProvider);
-    final checklist = ref.watch(dailyChecklistProvider(_today()));
+    final today = ref.watch(appTodayProvider).value ?? appToday();
+    final todayDate = DateTime(today.year, today.month, today.day);
+    final checklist = ref.watch(dailyChecklistProvider(todayDate));
     final announcements = ref.watch(announcementsProvider);
     final now = appClockNow();
-    final todayISO = DateFormat('yyyy-MM-dd').format(now);
+    final todayISO = DateFormat('yyyy-MM-dd').format(todayDate);
     final dailyAffirmation = ref.watch(dailyAffirmationProvider(todayISO));
     final greeting = now.hour < 12
         ? 'Good morning'
@@ -117,7 +119,7 @@ class DashboardScreen extends ConsumerWidget {
       onRefresh: () async {
         ref.invalidate(currentProgrammeProvider);
         ref.invalidate(dailyAffirmationProvider(todayISO));
-        ref.invalidate(dailyChecklistProvider(_today()));
+        ref.invalidate(dailyChecklistProvider(todayDate));
         ref.invalidate(announcementsProvider);
         ref.invalidate(notificationsProvider);
         await Future<void>.delayed(const Duration(milliseconds: 300));
@@ -254,7 +256,7 @@ class DashboardScreen extends ConsumerWidget {
             error: (e, _) => ErrorState(
               error: e,
               compact: true,
-              onRetry: () => ref.invalidate(dailyChecklistProvider(_today())),
+              onRetry: () => ref.invalidate(dailyChecklistProvider(todayDate)),
             ),
             data: (items) {
               if (items.isEmpty) {

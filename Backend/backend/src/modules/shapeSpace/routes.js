@@ -4,6 +4,7 @@ import prisma from '../../db/index.js';
 import { asyncHandler, errors } from '../../lib/errors.js';
 import { validate, uuidSchema } from '../../lib/validate.js';
 import { shapeSpaceMessageLimiter } from '../../middleware/rateLimiters.js';
+import { notify } from '../../services/notifications.js';
 
 const router = Router();
 const postSchema = z.object({
@@ -152,7 +153,7 @@ router.post('/questions/:id/answers', shapeSpaceMessageLimiter, validate({
 }), asyncHandler(async (req, res) => {
   const thread = await prisma.shapeSpaceConversation.findFirst({
     where: { id: req.valid.params.id, isCommunity: true, status: { not: 'ARCHIVED' } },
-    select: { id: true },
+    select: { id: true, memberId: true },
   });
   if (!thread) throw errors.notFound('Question not found');
 
@@ -172,6 +173,17 @@ router.post('/questions/:id/answers', shapeSpaceMessageLimiter, validate({
     });
     return created;
   });
+
+  if (thread.memberId !== req.user.id) {
+    await notify({
+      userId: thread.memberId,
+      eventType: 'partner_comment',
+      eventKey: answer.id,
+      title: 'Someone commented on your question',
+      body: `${nameOf(req.user, answer.isAnonymous)} replied to your question in the community.`,
+      data: { conversationId: thread.id, link: `/shape-space/questions/${thread.id}` },
+    });
+  }
 
   res.status(201).json({
     answer: {

@@ -168,6 +168,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           MaterialPage(
             child: EmailVerificationScreen(
               email: state.uri.queryParameters['email'] ?? '',
+              token: state.uri.queryParameters['token'],
             ),
           ),
         ),

@@ -37,6 +37,7 @@ class _BibleReadingView extends ConsumerStatefulWidget {
 
 class _BibleReadingViewState extends ConsumerState<_BibleReadingView> {
   DateTime _month = _monthOf(appDateNow());
+  DateTime _lastObservedMonth = _monthOf(appDateNow());
 
   static DateTime _monthOf(DateTime d) => DateTime(d.year, d.month);
 
@@ -57,6 +58,15 @@ class _BibleReadingViewState extends ConsumerState<_BibleReadingView> {
 
   @override
   Widget build(BuildContext context) {
+    final today = ref.watch(appTodayProvider).value ?? appDateNow();
+    final currentMonth = _monthOf(today);
+    if (_month.year == _lastObservedMonth.year &&
+        _month.month == _lastObservedMonth.month &&
+        (currentMonth.year != _lastObservedMonth.year ||
+            currentMonth.month != _lastObservedMonth.month)) {
+      _month = currentMonth;
+    }
+    _lastObservedMonth = currentMonth;
     final plan = ref.watch(
       monthlyPlanProvider((year: _month.year, month: _month.month)),
     );

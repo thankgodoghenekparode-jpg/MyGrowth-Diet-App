@@ -5,6 +5,7 @@ import { asyncHandler, errors } from '../../lib/errors.js';
 import { paginationQuery, validate, uuidSchema } from '../../lib/validate.js';
 import { audit } from '../../lib/audit.js';
 import { DateTime } from 'luxon';
+import { notifyAllMembers } from '../../services/notifications.js';
 
 export const ministryPlatformAdminRouter = Router();
 const pageArgs = (q) => {
@@ -129,6 +130,15 @@ ministryPlatformAdminRouter.get('/events/:id/registrations', validate({ params: 
 
 ministryPlatformAdminRouter.post('/events', validate({ body: eventBody }), asyncHandler(async (req, res) => {
   const event = await prisma.upcomingEvent.create({ data: { ...req.valid.body, createdById: req.user.id, publishedAt: req.valid.body.status === 'PUBLISHED' ? new Date() : null } });
+  if (event.status === 'PUBLISHED') {
+    await notifyAllMembers({
+      eventType: 'new_announcement',
+      eventKey: `event:${event.id}`,
+      title: `New event: ${event.title}`,
+      body: `${event.title} is scheduled for ${DateTime.fromJSDate(event.startDate).toFormat('LLLL d, yyyy')}.`,
+      data: { eventId: event.id, link: `/events/${event.id}` },
+    });
+  }
   await audit({ actor: req.user, action: 'ministry_event_created', targetType: 'upcoming_event', targetId: event.id, details: { title: event.title, status: event.status }, req });
   res.status(201).json({ data: event });
 }));
@@ -139,6 +149,15 @@ ministryPlatformAdminRouter.patch('/events/:id', validate({ params: z.object({ i
   const data = { ...req.valid.body };
   if (data.status === 'PUBLISHED' && !current.publishedAt) data.publishedAt = new Date();
   const event = await prisma.upcomingEvent.update({ where: { id: current.id }, data });
+  if (event.status === 'PUBLISHED' && current.status !== 'PUBLISHED') {
+    await notifyAllMembers({
+      eventType: 'new_announcement',
+      eventKey: `event:${event.id}`,
+      title: `New event: ${event.title}`,
+      body: `${event.title} is scheduled for ${DateTime.fromJSDate(event.startDate).toFormat('LLLL d, yyyy')}.`,
+      data: { eventId: event.id, link: `/events/${event.id}` },
+    });
+  }
   await audit({ actor: req.user, action: 'ministry_event_updated', targetType: 'upcoming_event', targetId: event.id, details: { fields: Object.keys(data) }, req });
   res.json({ data: event });
 }));

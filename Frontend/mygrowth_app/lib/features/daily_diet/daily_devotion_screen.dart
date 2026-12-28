@@ -21,6 +21,7 @@ class DailyDevotionScreen extends ConsumerStatefulWidget {
 
 class _DailyDevotionScreenState extends ConsumerState<DailyDevotionScreen> {
   DateTime _currentDate = appToday();
+  DateTime _lastObservedToday = appToday();
   Map<String, dynamic>? _devotion;
   bool _loading = true;
   String? _error;
@@ -117,9 +118,22 @@ class _DailyDevotionScreenState extends ConsumerState<DailyDevotionScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(appTodayProvider, (previous, next) {
+      final nextToday = next.value;
+      if (nextToday == null || DateUtils.isSameDay(_lastObservedToday, nextToday)) {
+        return;
+      }
+      final wasFollowingToday = DateUtils.isSameDay(_currentDate, _lastObservedToday);
+      _lastObservedToday = nextToday;
+      if (wasFollowingToday) {
+        setState(() => _currentDate = nextToday);
+        _loadDevotion();
+      }
+    });
+    final today = ref.watch(appTodayProvider).value ?? appToday();
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final isToday = DateUtils.isSameDay(_currentDate, appToday());
+    final isToday = DateUtils.isSameDay(_currentDate, today);
     final title = _devotion?['title']?.toString() ?? 'Daily Devotion';
     final anchor = _devotion?['anchorScripture']?.toString() ?? '';
     final reading =

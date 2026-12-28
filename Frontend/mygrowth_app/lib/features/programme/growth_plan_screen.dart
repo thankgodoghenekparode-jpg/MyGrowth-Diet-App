@@ -47,9 +47,20 @@ class _GrowthPlanView extends ConsumerStatefulWidget {
 class _GrowthPlanViewState extends ConsumerState<_GrowthPlanView> {
   int _year = appDateNow().year;
   int _month = appDateNow().month;
+  DateTime _lastObservedMonth = DateTime(appDateNow().year, appDateNow().month);
 
   @override
   Widget build(BuildContext context) {
+    final today = ref.watch(appTodayProvider).value ?? appDateNow();
+    final currentMonth = DateTime(today.year, today.month);
+    if (_lastObservedMonth.year != currentMonth.year ||
+        _lastObservedMonth.month != currentMonth.month) {
+      if (_year == _lastObservedMonth.year && _month == _lastObservedMonth.month) {
+        _year = currentMonth.year;
+        _month = currentMonth.month;
+      }
+      _lastObservedMonth = currentMonth;
+    }
     final years = ref.watch(programmeYearsProvider);
 
     return RefreshIndicator(
@@ -381,12 +392,14 @@ class _DailyAffirmationsSheet extends ConsumerStatefulWidget {
 class _DailyAffirmationsSheetState
     extends ConsumerState<_DailyAffirmationsSheet> {
   late int _selectedDay;
+  late DateTime _lastObservedToday;
   double _horizontalDragDistance = 0;
 
   @override
   void initState() {
     super.initState();
     final today = appDateNow();
+    _lastObservedToday = DateTime(today.year, today.month, today.day);
     _selectedDay = today.year == widget.year && today.month == widget.month
         ? today.day
         : 1;
@@ -401,6 +414,15 @@ class _DailyAffirmationsSheetState
 
   @override
   Widget build(BuildContext context) {
+    final today = ref.watch(appTodayProvider).value ?? appDateNow();
+    if (today.year == widget.year &&
+        today.month == widget.month &&
+        _lastObservedToday.year == widget.year &&
+        _lastObservedToday.month == widget.month &&
+        _selectedDay == _lastObservedToday.day) {
+      _selectedDay = today.day;
+    }
+    _lastObservedToday = DateTime(today.year, today.month, today.day);
     final daysInMonth = DateUtils.getDaysInMonth(widget.year, widget.month);
     final selectedDate = DateTime(widget.year, widget.month, _selectedDay);
     final affirmation = ref.watch(
@@ -542,7 +564,8 @@ class _ProgrammeOverviewCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final programme = ref.watch(currentProgrammeProvider);
-    final date = DateFormat('yyyy-MM-dd').format(appDateNow());
+    final today = ref.watch(appTodayProvider).value ?? appDateNow();
+    final date = DateFormat('yyyy-MM-dd').format(today);
     final dailyAffirmation = ref.watch(dailyAffirmationProvider(date));
     return programme.when(
       loading: () => const SkeletonBox(height: 120, radius: 14),

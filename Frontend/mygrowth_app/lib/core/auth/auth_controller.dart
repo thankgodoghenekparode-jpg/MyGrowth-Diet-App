@@ -288,6 +288,11 @@ class AuthController extends Notifier<AuthState> {
     return data['retryAfterSeconds'] as int? ?? 60;
   }
 
+  /// Completes verification from the emailed, time-limited link.
+  Future<void> verifyEmailLink(String token) async {
+    await _api.post('/auth/verify-email', body: {'token': token});
+  }
+
   Future<void> _applyAuthResponse(Map<String, dynamic> data) async {
     final access = data['accessToken'] as String?;
     final refresh = data['refreshToken'] as String?;
