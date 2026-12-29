@@ -331,60 +331,80 @@ class _ReflectionSheetState extends ConsumerState<_ReflectionSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(
-        left: AppSpacing.lg,
-        right: AppSpacing.lg,
-        top: AppSpacing.lg,
-        bottom: AppSpacing.lg,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
+    return SafeArea(
+      top: false,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.92,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.only(
+            left: AppSpacing.lg,
+            right: AppSpacing.lg,
+            top: AppSpacing.lg,
+            bottom: AppSpacing.lg,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: Text(
-                  widget.entry == null ? 'New note' : 'Edit note',
-                  style: Theme.of(context).textTheme.titleLarge,
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      widget.entry == null ? 'New note' : 'Edit note',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                  ),
+                  AppIconButton(
+                    icon: Icons.close_rounded,
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Flexible(
+                fit: FlexFit.loose,
+                child: SingleChildScrollView(
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      AppTextField(
+                        label: 'Title',
+                        required: true,
+                        controller: _title,
+                        hint: 'What is this about?',
+                      ),
+                      const SizedBox(height: fieldGap),
+                      AppDateField(
+                        label: 'Date',
+                        value: _date,
+                        onChanged: (d) => setState(() => _date = d),
+                      ),
+                      const SizedBox(height: fieldGap),
+                      AppTextField(
+                        label: 'Note',
+                        required: true,
+                        controller: _body,
+                        maxLines: 6,
+                        hint: 'Jot down anything you want to remember.',
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              AppIconButton(
-                icon: Icons.close_rounded,
-                onPressed: () => Navigator.of(context).pop(),
+              const SizedBox(height: AppSpacing.md),
+              AppButton(
+                label: 'Save note',
+                busy: _busy,
+                expand: true,
+                onPressed: _save,
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.sm),
-          AppTextField(
-            label: 'Title',
-            required: true,
-            controller: _title,
-            hint: 'What is this about?',
-          ),
-          const SizedBox(height: fieldGap),
-          AppDateField(
-            label: 'Date',
-            value: _date,
-            onChanged: (d) => setState(() => _date = d),
-          ),
-          const SizedBox(height: fieldGap),
-          AppTextField(
-            label: 'Note',
-            required: true,
-            controller: _body,
-            maxLines: 6,
-            hint: 'Jot down anything you want to remember.',
-          ),
-          const SizedBox(height: AppSpacing.md),
-          AppButton(
-            label: 'Save note',
-            busy: _busy,
-            expand: true,
-            onPressed: _save,
-          ),
-        ],
+        ),
       ),
     );
   }
