@@ -65,7 +65,7 @@ class AppWallpaper extends StatelessWidget {
 ///
 /// Cards, sheets, dialogs and the app bar keep their own opaque surfaces, so
 /// only the page canvas lets the wallpaper through.
-class AppChrome extends StatelessWidget {
+class AppChrome extends ConsumerWidget {
   const AppChrome({
     super.key,
     required this.child,
@@ -76,7 +76,15 @@ class AppChrome extends StatelessWidget {
   final VoidCallback? onOpenNotes;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final signedIn = ref.watch(
+      authControllerProvider.select((state) => state.user != null),
+    );
+    final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
+    final notesButtonBottom = keyboardInset > 0
+        ? keyboardInset + AppSpacing.sm
+        : (Breakpoints.isCompact(context) ? 100.0 : 24.0);
+
     return AppWallpaper(
       child: Theme(
         data: Theme.of(context)
@@ -85,29 +93,17 @@ class AppChrome extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             child,
-            if (onOpenNotes != null)
-              Consumer(
-                builder: (context, ref, _) {
-                  final signedIn = ref.watch(
-                    authControllerProvider.select((state) => state.user != null),
-                  );
-                  if (!signedIn) return const SizedBox.shrink();
-
-                  final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
-                  final bottom = keyboardInset > 0
-                      ? keyboardInset + AppSpacing.sm
-                      : (Breakpoints.isCompact(context) ? 88.0 : 24.0);
-                  return Positioned(
-                    right: AppSpacing.md,
-                    bottom: bottom,
-                    child: FloatingActionButton.small(
-                      heroTag: 'global-notes-shortcut',
-                      tooltip: 'Open notes',
-                      onPressed: onOpenNotes,
-                      child: const Icon(Icons.note_alt_outlined),
-                    ),
-                  );
-                },
+            if (signedIn && onOpenNotes != null)
+              Positioned(
+                right: AppSpacing.md,
+                bottom: notesButtonBottom,
+                child: FloatingActionButton.extended(
+                  heroTag: 'global-notes-shortcut',
+                  tooltip: 'Open notes',
+                  onPressed: onOpenNotes,
+                  icon: const Icon(Icons.note_alt_outlined),
+                  label: const Text('Notes'),
+                ),
               ),
           ],
         ),
