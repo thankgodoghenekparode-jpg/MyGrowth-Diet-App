@@ -513,8 +513,13 @@ Things that bite on Render:
   x-cron-secret: $CRON_SECRET
   ```
 
-  A GitHub Actions `schedule` or cron-job.org can do this free. The tick is
-  idempotent, so overlapping calls are safe.
+  This repo includes `.github/workflows/reminder-scheduler.yml`, which calls the
+  endpoint every five minutes through a standard GitHub-hosted runner. Add a
+  repository Actions secret named `CRON_SECRET` with the same value as the
+  Render environment variable; the secret is not copied automatically between
+  services. Standard runners are free for public repositories, though GitHub
+  may delay scheduled runs under load. The tick is idempotent, so retries are
+  safe.
 - Migrations in the start command are fine for a single instance. If you ever
   run two, move `npm run migrate` to a release step so they cannot race.
 
