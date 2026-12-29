@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -66,11 +68,7 @@ class AppWallpaper extends StatelessWidget {
 /// Cards, sheets, dialogs and the app bar keep their own opaque surfaces, so
 /// only the page canvas lets the wallpaper through.
 class AppChrome extends ConsumerWidget {
-  const AppChrome({
-    super.key,
-    required this.child,
-    this.onOpenNotes,
-  });
+  const AppChrome({super.key, required this.child, this.onOpenNotes});
 
   final Widget child;
   final VoidCallback? onOpenNotes;
@@ -94,20 +92,96 @@ class AppChrome extends ConsumerWidget {
           children: [
             child,
             if (signedIn && onOpenNotes != null)
-              Positioned(
-                right: AppSpacing.md,
-                bottom: notesButtonBottom,
-                child: FloatingActionButton.extended(
-                  heroTag: 'global-notes-shortcut',
-                  tooltip: 'Open notes',
-                  onPressed: onOpenNotes,
-                  icon: const Icon(Icons.note_alt_outlined),
-                  label: const Text('Notes'),
+              Positioned.fill(
+                child: _DraggableNotesShortcut(
+                  bottomInset: notesButtonBottom,
+                  onPressed: onOpenNotes!,
                 ),
               ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// A compact Notes shortcut that can be dragged out of the way on any page.
+class _DraggableNotesShortcut extends StatefulWidget {
+  const _DraggableNotesShortcut({
+    required this.bottomInset,
+    required this.onPressed,
+  });
+
+  final double bottomInset;
+  final VoidCallback onPressed;
+
+  @override
+  State<_DraggableNotesShortcut> createState() =>
+      _DraggableNotesShortcutState();
+}
+
+class _DraggableNotesShortcutState extends State<_DraggableNotesShortcut> {
+  static const double _buttonSize = 48;
+  static const double _edgeGap = 12;
+  Offset? _position;
+
+  @override
+  Widget build(BuildContext context) {
+    final topSafeInset = MediaQuery.paddingOf(context).top;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final maxLeft = math
+            .max(_edgeGap, constraints.maxWidth - _buttonSize - _edgeGap)
+            .toDouble();
+        final minTop = topSafeInset + _edgeGap;
+        final maxTop = math
+            .max(
+              minTop,
+              constraints.maxHeight - _buttonSize - widget.bottomInset,
+            )
+            .toDouble();
+        final defaultPosition = Offset(maxLeft, maxTop);
+        final position = _position == null
+            ? defaultPosition
+            : Offset(
+                _position!.dx.clamp(_edgeGap, maxLeft).toDouble(),
+                _position!.dy.clamp(minTop, maxTop).toDouble(),
+              );
+
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            Positioned(
+              left: position.dx,
+              top: position.dy,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onPanUpdate: (details) {
+                  setState(() {
+                    _position = Offset(
+                      (position.dx + details.delta.dx)
+                          .clamp(_edgeGap, maxLeft)
+                          .toDouble(),
+                      (position.dy + details.delta.dy)
+                          .clamp(minTop, maxTop)
+                          .toDouble(),
+                    );
+                  });
+                },
+                child: SizedBox.square(
+                  dimension: _buttonSize,
+                  child: FloatingActionButton.small(
+                    heroTag: 'global-notes-shortcut',
+                    tooltip: 'Notes (drag to move)',
+                    onPressed: widget.onPressed,
+                    child: const Icon(Icons.note_alt_outlined),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

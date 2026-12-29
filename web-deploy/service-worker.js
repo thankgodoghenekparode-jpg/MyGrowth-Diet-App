@@ -1,5 +1,5 @@
-/* Build replaces 0b58611bdb9de190 with a hash of Flutter's precache manifest. */
-const BUILD_ID = '0b58611bdb9de190';
+/* Build replaces 88c4e897c9496a07 with a hash of Flutter's precache manifest. */
+const BUILD_ID = '88c4e897c9496a07';
 const CACHE_NAME = `mygrowth-shell-${BUILD_ID}`;
 const CACHE_PREFIX = 'mygrowth-shell-';
 
