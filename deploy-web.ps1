@@ -9,7 +9,9 @@ $manifest = Join-Path $webOutput "precache_manifest.json"
 if (Test-Path -LiteralPath $manifest) {
   $buildId = (Get-FileHash -LiteralPath $manifest -Algorithm SHA256).Hash.ToLowerInvariant().Substring(0, 16)
 } else {
-  $buildId = (Get-Content (Join-Path $webOutput ".last_build_id") -Raw).Trim()
+  # Newer Flutter web builds no longer write a precache manifest. Hash the
+  # compiled app so every web release gets a fresh service-worker cache.
+  $buildId = (Get-FileHash (Join-Path $webOutput "main.dart.js") -Algorithm SHA256).Hash.ToLowerInvariant().Substring(0, 16)
 }
 $template = Get-Content (Join-Path $root "Frontend\mygrowth_app\scripts\service-worker.js.template") -Raw
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
