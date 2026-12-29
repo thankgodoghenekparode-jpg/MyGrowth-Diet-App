@@ -100,6 +100,9 @@ class NotificationPrefs {
     this.emailPayments = true,
     this.dailyReminderEnabled = true,
     this.phoneRemindersEnabled = false,
+    this.webPushEnabled = false,
+    this.webPushPublicKey = '',
+    this.webPushAvailable = false,
     this.dailyReminderTime = '06:00',
     this.weeklyReportReminder = true,
     this.monthlyReportReminder = true,
@@ -120,6 +123,9 @@ class NotificationPrefs {
   final bool emailPayments;
   final bool dailyReminderEnabled;
   final bool phoneRemindersEnabled;
+  final bool webPushEnabled;
+  final String webPushPublicKey;
+  final bool webPushAvailable;
   final String dailyReminderTime;
   final bool weeklyReportReminder;
   final bool monthlyReportReminder;
@@ -143,6 +149,9 @@ class NotificationPrefs {
       emailPayments: (json['emailCategories']?['payments'] ?? true) as bool,
       dailyReminderEnabled: (json['dailyReminderEnabled'] ?? true) as bool,
       phoneRemindersEnabled: (json['phoneRemindersEnabled'] ?? false) as bool,
+      webPushEnabled: (json['webPushEnabled'] ?? false) as bool,
+      webPushPublicKey: (json['webPushPublicKey'] ?? '') as String,
+      webPushAvailable: (json['webPushAvailable'] ?? false) as bool,
       dailyReminderTime: (json['dailyReminderTime'] ?? '06:00') as String,
       weeklyReportReminder: (json['weeklyReportReminder'] ?? true) as bool,
       monthlyReportReminder: (json['monthlyReportReminder'] ?? true) as bool,
@@ -167,6 +176,7 @@ class NotificationPrefs {
     },
     'dailyReminderEnabled': dailyReminderEnabled,
     'phoneRemindersEnabled': phoneRemindersEnabled,
+    'webPushEnabled': webPushEnabled,
     'dailyReminderTime': dailyReminderTime,
     'weeklyReportReminder': weeklyReportReminder,
     'monthlyReportReminder': monthlyReportReminder,

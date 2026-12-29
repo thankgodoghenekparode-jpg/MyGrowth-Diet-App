@@ -272,6 +272,10 @@ origin (with scheme, no trailing slash).
 - Run the new Prisma migration before deploying the API. Run the standalone worker
   (or the configured cron endpoint) continuously so reminder, summary, subscription
   expiry, and failed-email retry jobs run on schedule.
+- For PWA reminders, generate a VAPID key pair with `npx web-push generate-vapid-keys`
+  and set `WEB_PUSH_VAPID_PUBLIC_KEY`, `WEB_PUSH_VAPID_PRIVATE_KEY`, and
+  `WEB_PUSH_VAPID_SUBJECT` in the backend host environment. Never commit the private
+  key. Apply the web-push subscription migration before enabling browser reminders.
 
 No email credentials are required for the app to boot; without them (console
 mode) users simply won't receive mail.

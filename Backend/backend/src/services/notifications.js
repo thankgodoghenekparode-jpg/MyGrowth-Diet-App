@@ -2,6 +2,7 @@ import prisma from '../db/index.js';
 import { logger } from '../lib/logger.js';
 import { DateTime } from 'luxon';
 import { sendEmail, notificationEmail } from './email/index.js';
+import { sendWebPushReminder } from './webPush.js';
 
 const EMAIL_CATEGORY_BY_EVENT = {
   welcome_verification: 'account',
@@ -47,6 +48,11 @@ const EMAIL_CATEGORY_DEFAULTS = {
   announcements: false,
 };
 
+const WEB_PUSH_REMINDER_EVENTS = new Set([
+  'daily_activity_reminder',
+  'missed_check_in',
+]);
+
 function escapeHtml(value) {
   return String(value || '').replace(/[&<>\"']/g, (char) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', "'": '&#39;',
@@ -72,7 +78,8 @@ export async function notify({
   const preference = await prisma.notificationPreference.findUnique({ where: { userId } }).catch(() => null);
   const wantsInApp = preference?.inAppEnabled !== false;
   const wantsEmail = forceEmail || (await emailAllowed(userId, eventType));
-  if (!wantsInApp && !wantsEmail) return null;
+  const wantsWebPush = preference?.webPushEnabled === true && WEB_PUSH_REMINDER_EVENTS.has(eventType);
+  if (!wantsInApp && !wantsEmail && !wantsWebPush) return null;
 
   let notification = null;
   try {
@@ -95,6 +102,11 @@ export async function notify({
 
   if (wantsEmail) {
     await deliverEmail(notification);
+  }
+  if (wantsWebPush) {
+    await sendWebPushReminder(userId, notification).catch((error) => {
+      logger.warn('web push service failed', error?.message || 'unknown error');
+    });
   }
   return notification;
 }

@@ -7,6 +7,7 @@ import '../../core/auth/auth_controller.dart';
 import '../../core/models/app_user.dart';
 import '../../core/network/api_client.dart';
 import '../../core/notifications/phone_reminder_service.dart';
+import '../../core/notifications/web_push_service.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_buttons.dart';
 import '../../core/widgets/app_text_field.dart';
@@ -61,6 +62,7 @@ class _NotificationPrefsSectionState
   bool _emailPayments = true;
   bool _dailyReminderEnabled = true;
   bool _phoneRemindersEnabled = false;
+  bool _webPushEnabled = false;
   bool _weeklyReportReminder = true;
   bool _monthlyReportReminder = true;
   bool _sessionReminders = true;
@@ -85,6 +87,7 @@ class _NotificationPrefsSectionState
     _emailPayments = prefs.emailPayments;
     _dailyReminderEnabled = prefs.dailyReminderEnabled;
     _phoneRemindersEnabled = prefs.phoneRemindersEnabled;
+    _webPushEnabled = prefs.webPushEnabled;
     unawaited(
       PhoneReminderService.instance.sync(
         dailyEnabled: prefs.dailyReminderEnabled,
@@ -118,6 +121,7 @@ class _NotificationPrefsSectionState
       emailPayments: _emailPayments,
       dailyReminderEnabled: _dailyReminderEnabled,
       phoneRemindersEnabled: _phoneRemindersEnabled,
+      webPushEnabled: _webPushEnabled,
       dailyReminderTime: _reminderTime.text.trim().isEmpty
           ? '06:00'
           : _reminderTime.text.trim(),
@@ -130,7 +134,35 @@ class _NotificationPrefsSectionState
       summaryFrequency: _summaryFrequency,
     );
     try {
-      if (_phoneRemindersEnabled) {
+      final currentPrefs =
+          ref.read(notificationPrefsProvider).value ??
+          const NotificationPrefs();
+      // Ask for browser permission first, while the Save button still carries
+      // the user gesture required by browsers for notification prompts.
+      if (WebPushService.instance.supported &&
+          _webPushEnabled &&
+          currentPrefs.webPushAvailable) {
+        final subscription = await WebPushService.instance.subscribe(
+          currentPrefs.webPushPublicKey,
+        );
+        if (subscription == null) {
+          if (!currentPrefs.webPushEnabled && mounted) {
+            Toast.error(
+              context,
+              'Allow browser notifications to turn web reminders on.',
+            );
+          }
+          if (!currentPrefs.webPushEnabled) return;
+        } else {
+          await client.post('/me/web-push-subscription', body: subscription);
+        }
+      } else if (WebPushService.instance.supported &&
+          !_webPushEnabled &&
+          currentPrefs.webPushEnabled) {
+        await client.delete('/me/web-push-subscription');
+        await WebPushService.instance.unsubscribe();
+      }
+      if (_phoneRemindersEnabled && PhoneReminderService.instance.supported) {
         final permissionGranted = await PhoneReminderService.instance
             .requestPermission();
         if (!permissionGranted) {
@@ -245,6 +277,17 @@ class _NotificationPrefsSectionState
                   subtitle: 'Show this reminder even when MyGrowth is closed.',
                   value: _phoneRemindersEnabled,
                   onChanged: (v) => setState(() => _phoneRemindersEnabled = v),
+                ),
+              if (WebPushService.instance.supported)
+                AppSwitchRow(
+                  label: 'PWA web push notifications',
+                  subtitle: prefs.webPushAvailable
+                      ? 'Show reminders in your browser or installed PWA when it is closed.'
+                      : 'The backend needs VAPID keys before web push can be enabled.',
+                  value: _webPushEnabled,
+                  onChanged: prefs.webPushAvailable || _webPushEnabled
+                      ? (v) => setState(() => _webPushEnabled = v)
+                      : null,
                 ),
               AppTextField(
                 label: 'Daily reminder time (HH:MM)',

@@ -1,5 +1,5 @@
-/* Build replaces af24cc559d48351d with a hash of Flutter's precache manifest. */
-const BUILD_ID = 'af24cc559d48351d';
+/* Build replaces c56fa8eb70029b3611f85df0f2b29093 with a hash of Flutter's precache manifest. */
+const BUILD_ID = 'c56fa8eb70029b3611f85df0f2b29093';
 const CACHE_NAME = `mygrowth-shell-${BUILD_ID}`;
 const CACHE_PREFIX = 'mygrowth-shell-';
 
@@ -8,8 +8,7 @@ self.addEventListener('install', (event) => {
     const base = self.registration.scope;
     const manifestUrl = new URL('precache_manifest.json', base);
     const response = await fetch(manifestUrl, { cache: 'no-store' });
-    if (!response.ok) throw new Error('Could not load offline asset manifest');
-    const manifest = await response.json();
+    const manifest = response.ok ? await response.json() : { entries: [] };
     const urls = (manifest.entries || []).map((entry) => new URL(entry.url, base).href);
     urls.push(new URL('index.html', base).href, new URL('manifest.json', base).href);
     const uniqueUrls = [...new Set(urls)];

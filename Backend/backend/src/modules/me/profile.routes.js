@@ -5,6 +5,7 @@ import { asyncHandler, errors } from '../../lib/errors.js';
 import { validate } from '../../lib/validate.js';
 import { audit } from '../../lib/audit.js';
 import { publicUser } from '../auth/auth.handlers.js';
+import config from '../../config/index.js';
 
 const router = Router();
 
@@ -125,6 +126,7 @@ const prefSchema = z.object({
   inAppEnabled: z.boolean().optional(),
   dailyReminderEnabled: z.boolean().optional(),
   phoneRemindersEnabled: z.boolean().optional(),
+  webPushEnabled: z.boolean().optional(),
   dailyReminderTime: z
     .string()
     .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Expected HH:mm')
@@ -171,6 +173,8 @@ function prefShape(pref, user) {
     sessionReminders: (pref.sessionReminderMinutes ?? 30) > 0,
     summaryFrequency: String(pref.summaryPreference || 'daily').toUpperCase(),
     timeZone: user?.timezone || 'Africa/Lagos',
+    webPushPublicKey: config.webPush.publicKey,
+    webPushAvailable: Boolean(config.webPush.publicKey && config.webPush.privateKey),
   };
 }
 
@@ -180,6 +184,7 @@ function prefUpdateData(body) {
   if (body.inAppEnabled !== undefined) data.inAppEnabled = body.inAppEnabled;
   if (body.dailyReminderEnabled !== undefined) data.dailyReminderEnabled = body.dailyReminderEnabled;
   if (body.phoneRemindersEnabled !== undefined) data.phoneRemindersEnabled = body.phoneRemindersEnabled;
+  if (body.webPushEnabled !== undefined) data.webPushEnabled = body.webPushEnabled;
   if (body.dailyReminderTime !== undefined) data.dailyReminderTime = body.dailyReminderTime;
   if (body.weeklyReminderEnabled !== undefined) data.weeklyReminderEnabled = body.weeklyReminderEnabled;
   if (body.monthlyReminderEnabled !== undefined) data.monthlyReminderEnabled = body.monthlyReminderEnabled;
@@ -204,6 +209,12 @@ const getPreferences = asyncHandler(async (req, res) => {
 });
 
 const updatePreferences = asyncHandler(async (req, res) => {
+  if (
+    req.valid.body.webPushEnabled === true &&
+    (!config.webPush.publicKey || !config.webPush.privateKey)
+  ) {
+    throw errors.unprocessable('Web push is not configured on the server yet.', 'WEB_PUSH_NOT_CONFIGURED');
+  }
   const data = prefUpdateData(req.valid.body);
   if (req.valid.body.emailCategories) {
     const current = await prisma.notificationPreference.findUnique({ where: { userId: req.user.id } });
@@ -217,12 +228,67 @@ const updatePreferences = asyncHandler(async (req, res) => {
     create: { userId: req.user.id, ...data },
     update: data,
   });
+  if (req.valid.body.webPushEnabled === false) {
+    await prisma.webPushSubscription.deleteMany({ where: { userId: req.user.id } });
+  }
   res.json(prefShape(preference, req.user));
+});
+
+const webPushSubscriptionSchema = z.object({
+  endpoint: z.string().url().max(2048).refine((value) => value.startsWith('https://'), 'Push endpoint must use HTTPS'),
+  expirationTime: z.number().finite().positive().nullable().optional(),
+  keys: z.object({
+    p256dh: z.string().min(32).max(256),
+    auth: z.string().min(8).max(128),
+  }).strict(),
+}).strict();
+
+const saveWebPushSubscription = asyncHandler(async (req, res) => {
+  if (!config.webPush.publicKey || !config.webPush.privateKey) {
+    throw errors.unprocessable('Web push is not configured on the server yet.', 'WEB_PUSH_NOT_CONFIGURED');
+  }
+  const { endpoint, expirationTime, keys } = req.valid.body;
+  await prisma.webPushSubscription.upsert({
+    where: { endpoint },
+    create: {
+      userId: req.user.id,
+      endpoint,
+      p256dh: keys.p256dh,
+      auth: keys.auth,
+      expirationTime: expirationTime ? new Date(expirationTime) : null,
+    },
+    update: {
+      userId: req.user.id,
+      p256dh: keys.p256dh,
+      auth: keys.auth,
+      expirationTime: expirationTime ? new Date(expirationTime) : null,
+    },
+  });
+  await prisma.notificationPreference.upsert({
+    where: { userId: req.user.id },
+    create: { userId: req.user.id, webPushEnabled: true },
+    update: { webPushEnabled: true },
+  });
+  res.status(201).json({ ok: true });
+});
+
+const deleteWebPushSubscriptions = asyncHandler(async (req, res) => {
+  await prisma.$transaction([
+    prisma.webPushSubscription.deleteMany({ where: { userId: req.user.id } }),
+    prisma.notificationPreference.upsert({
+      where: { userId: req.user.id },
+      create: { userId: req.user.id, webPushEnabled: false },
+      update: { webPushEnabled: false },
+    }),
+  ]);
+  res.json({ ok: true });
 });
 
 router.get('/notification-preferences', getPreferences);
 // Flutter saves with PUT; PATCH remains for other clients.
 router.put('/notification-preferences', validate({ body: prefSchema }), updatePreferences);
 router.patch('/notification-preferences', validate({ body: prefSchema }), updatePreferences);
+router.post('/web-push-subscription', validate({ body: webPushSubscriptionSchema }), saveWebPushSubscription);
+router.delete('/web-push-subscription', deleteWebPushSubscriptions);
 
 export default router;

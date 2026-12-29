@@ -110,6 +110,9 @@ Copy `.env.example` to `.env`. **Never commit `.env`.** Full reference:
 | `RESEND_API_KEY` | *(empty)* | Required only when `EMAIL_PROVIDER=resend` |
 | `BREVO_API_KEY` | *(empty)* | Required only when `EMAIL_PROVIDER=brevo` |
 | `EMAIL_FROM` | `MyGrowth Diet App <no-reply@mygrowth.local>` | From header |
+| `WEB_PUSH_VAPID_PUBLIC_KEY` | *(empty)* | Public VAPID key used by PWA subscription requests |
+| `WEB_PUSH_VAPID_PRIVATE_KEY` | *(empty)* | Private VAPID key used by the worker to send browser push; keep secret |
+| `WEB_PUSH_VAPID_SUBJECT` | `mailto:support@mygrowthapp.com` | Contact identity sent to browser push services |
 | `EMAIL_VERIFICATION_REQUIRED` | `true` | Require new accounts to verify by email link or 6-digit OTP before sign-in |
 | `EMAIL_OTP_TTL_MINUTES` | `10` | Verification code lifetime |
 | `EMAIL_OTP_MAX_ATTEMPTS` | `5` | Wrong-code attempts before a resend is required |

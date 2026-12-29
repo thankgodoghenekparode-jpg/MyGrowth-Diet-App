@@ -186,7 +186,7 @@ class AppSwitchRow extends StatelessWidget {
   final String label;
   final String? subtitle;
   final bool value;
-  final ValueChanged<bool> onChanged;
+  final ValueChanged<bool>? onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -250,10 +250,7 @@ class AppDateField extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 6),
-        _DateFieldInput(
-          value: value,
-          onTap: () => _pick(context),
-        ),
+        _DateFieldInput(value: value, onTap: () => _pick(context)),
       ],
     );
   }
@@ -274,8 +271,8 @@ class _DateFieldInputState extends State<_DateFieldInput> {
     text: widget.value == null
         ? ''
         : '${widget.value!.day.toString().padLeft(2, '0')}/'
-            '${widget.value!.month.toString().padLeft(2, '0')}/'
-            '${widget.value!.year}',
+              '${widget.value!.month.toString().padLeft(2, '0')}/'
+              '${widget.value!.year}',
   );
 
   @override
@@ -285,7 +282,7 @@ class _DateFieldInputState extends State<_DateFieldInput> {
     final nextText = next == null
         ? ''
         : '${next.day.toString().padLeft(2, '0')}/'
-            '${next.month.toString().padLeft(2, '0')}/${next.year}';
+              '${next.month.toString().padLeft(2, '0')}/${next.year}';
     if (nextText != _controller.text) {
       _controller.text = nextText;
     }

@@ -67,6 +67,12 @@ export const config = {
     from: process.env.EMAIL_FROM || 'MyGrowth Diet App <no-reply@mygrowth.local>',
   },
 
+  webPush: {
+    publicKey: process.env.WEB_PUSH_VAPID_PUBLIC_KEY || '',
+    privateKey: process.env.WEB_PUSH_VAPID_PRIVATE_KEY || '',
+    subject: process.env.WEB_PUSH_VAPID_SUBJECT || 'mailto:support@mygrowthapp.com',
+  },
+
   emailVerification: {
     // New registrations must verify their email. Existing accounts are
     // preserved by the verification migration before this gate is enabled.

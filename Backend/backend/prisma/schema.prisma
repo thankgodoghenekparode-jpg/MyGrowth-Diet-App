@@ -326,6 +326,7 @@ model User {
   annualLetters         AnnualLetter[]
   testimonies           Testimony[]
   notifications         Notification[]
+  webPushSubscriptions  WebPushSubscription[]
   loginDevices          LoginDevice[]
   notificationPref      NotificationPreference?
   programmesCreated     Programme[]          @relation("ProgrammeCreator")
@@ -1134,6 +1135,7 @@ model NotificationPreference {
   inAppEnabled   Boolean  @default(true)
   dailyReminderEnabled Boolean @default(true)
   phoneRemindersEnabled Boolean @default(false)
+  webPushEnabled Boolean @default(false)
   dailyReminderTime String @default("06:00")
   weeklyReminderEnabled Boolean @default(true)
   monthlyReminderEnabled Boolean @default(true)
@@ -1161,6 +1163,21 @@ model LoginDevice {
 
   @@unique([userId, fingerprint])
   @@index([userId, lastSeenAt])
+}
+
+model WebPushSubscription {
+  id             String   @id @default(uuid()) @db.Uuid
+  userId         String   @db.Uuid
+  endpoint       String   @unique @db.Text
+  p256dh         String   @db.Text
+  auth           String   @db.Text
+  expirationTime DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
 }
 
 model Announcement {

@@ -125,6 +125,54 @@
       });
     }
   </script>
+  <script>
+    window.myGrowthWebPush = {
+      isSupported: function () {
+        return window.isSecureContext && 'serviceWorker' in navigator &&
+          'PushManager' in window && 'Notification' in window;
+      },
+      subscribe: async function (publicKey) {
+        if (!window.isSecureContext || !('serviceWorker' in navigator) ||
+            !('PushManager' in window) || !('Notification' in window)) return '';
+        // This call happens before the first await, preserving the Save-button
+        // gesture required by browser permission prompts.
+        if (Notification.permission !== 'granted') {
+          const permission = await Notification.requestPermission();
+          if (permission !== 'granted') return '';
+        }
+        const script = new URL('push/service-worker.js', document.baseURI);
+        const scope = new URL('push/', document.baseURI).pathname;
+        const registration = await navigator.serviceWorker.register(script, {
+          scope: scope,
+          updateViaCache: 'none'
+        });
+        await registration.update();
+        let subscription = await registration.pushManager.getSubscription();
+        if (!subscription) {
+          const base64 = publicKey.replace(/-/g, '+').replace(/_/g, '/');
+          const padded = base64 + '='.repeat((4 - base64.length % 4) % 4);
+          const raw = atob(padded);
+          const applicationServerKey = Uint8Array.from(raw, function (char) {
+            return char.charCodeAt(0);
+          });
+          subscription = await registration.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: applicationServerKey
+          });
+        }
+        return JSON.stringify(subscription.toJSON());
+      },
+      unsubscribe: async function () {
+        if (!('serviceWorker' in navigator)) return true;
+        const scope = new URL('push/', document.baseURI).pathname;
+        const registration = await navigator.serviceWorker.getRegistration(scope);
+        if (!registration) return true;
+        const subscription = await registration.pushManager.getSubscription();
+        if (subscription) await subscription.unsubscribe();
+        return registration.unregister();
+      }
+    };
+  </script>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader

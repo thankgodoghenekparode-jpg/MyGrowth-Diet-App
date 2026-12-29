@@ -3,10 +3,10 @@ param(
   [switch]$SkipFrontend
 )
 
-$root = "C:\Users\USER\Desktop\MyGrowth Diet Plan"
+$root = $PSScriptRoot
 
 if (-not $SkipFrontend) {
-  Set-Location "$root\Frontend\mygrowth_app"
+  Set-Location (Join-Path $root "Frontend\mygrowth_app")
   flutter analyze --no-pub --no-fatal-infos --no-fatal-warnings
   if ($LASTEXITCODE -ne 0) { Write-Host "Analyze found errors. Fix them first."; exit 1 }
 
@@ -14,9 +14,20 @@ if (-not $SkipFrontend) {
   if ($LASTEXITCODE -ne 0) { Write-Host "Build failed"; exit 1 }
 
   Set-Location $root
-  Remove-Item -Recurse -Force web-deploy\* -ErrorAction SilentlyContinue
-  Copy-Item "Frontend\mygrowth_app\build\web\*" web-deploy -Recurse -Force
-  Set-Content -Path web-deploy\vercel.json -Value '{ "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }] }'
+  $webOutput = Join-Path $root "Frontend\mygrowth_app\build\web"
+  $manifest = Join-Path $webOutput "precache_manifest.json"
+  if (Test-Path -LiteralPath $manifest) {
+    $buildId = (Get-FileHash -LiteralPath $manifest -Algorithm SHA256).Hash.ToLowerInvariant().Substring(0, 16)
+  } else {
+    $buildId = (Get-Content (Join-Path $webOutput ".last_build_id") -Raw).Trim()
+  }
+  $template = Get-Content (Join-Path $root "Frontend\mygrowth_app\scripts\service-worker.js.template") -Raw
+  $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+  [System.IO.File]::WriteAllText((Join-Path $webOutput "service-worker.js"), $template.Replace("__BUILD_ID__", $buildId), $utf8NoBom)
+  Copy-Item (Join-Path $webOutput "*") (Join-Path $root "web-deploy") -Recurse -Force
+  if (-not (Test-Path -LiteralPath $manifest)) {
+    Remove-Item -LiteralPath (Join-Path $root "web-deploy\precache_manifest.json") -Force -ErrorAction SilentlyContinue
+  }
 }
 
 Set-Location $root
