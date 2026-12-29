@@ -1,4 +1,4 @@
-import webpush from 'web-push';
+import { sendNotification, setVapidDetails } from 'web-push';
 import prisma from '../db/index.js';
 import config from '../config/index.js';
 import { logger } from '../lib/logger.js';
@@ -12,7 +12,7 @@ export function webPushAvailable() {
 function configureVapid() {
   if (!webPushAvailable()) return false;
   if (!vapidConfigured) {
-    webpush.setVapidDetails(
+    setVapidDetails(
       config.webPush.subject,
       config.webPush.publicKey,
       config.webPush.privateKey,
@@ -40,7 +40,7 @@ export async function sendWebPushReminder(userId, notification) {
   let delivered = 0;
   await Promise.all(subscriptions.map(async (subscription) => {
     try {
-      await webpush.sendNotification(
+      await sendNotification(
         {
           endpoint: subscription.endpoint,
           expirationTime: subscription.expirationTime?.getTime() ?? null,
