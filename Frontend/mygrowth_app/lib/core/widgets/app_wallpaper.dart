@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../auth/auth_controller.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_spacing.dart';
 
 /// The shared MyGrowth wallpaper.
 ///
@@ -63,9 +66,14 @@ class AppWallpaper extends StatelessWidget {
 /// Cards, sheets, dialogs and the app bar keep their own opaque surfaces, so
 /// only the page canvas lets the wallpaper through.
 class AppChrome extends StatelessWidget {
-  const AppChrome({super.key, required this.child});
+  const AppChrome({
+    super.key,
+    required this.child,
+    this.onOpenNotes,
+  });
 
   final Widget child;
+  final VoidCallback? onOpenNotes;
 
   @override
   Widget build(BuildContext context) {
@@ -73,7 +81,36 @@ class AppChrome extends StatelessWidget {
       child: Theme(
         data: Theme.of(context)
             .copyWith(scaffoldBackgroundColor: Colors.transparent),
-        child: child,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            child,
+            if (onOpenNotes != null)
+              Consumer(
+                builder: (context, ref, _) {
+                  final signedIn = ref.watch(
+                    authControllerProvider.select((state) => state.user != null),
+                  );
+                  if (!signedIn) return const SizedBox.shrink();
+
+                  final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
+                  final bottom = keyboardInset > 0
+                      ? keyboardInset + AppSpacing.sm
+                      : (Breakpoints.isCompact(context) ? 88.0 : 24.0);
+                  return Positioned(
+                    right: AppSpacing.md,
+                    bottom: bottom,
+                    child: FloatingActionButton.small(
+                      heroTag: 'global-notes-shortcut',
+                      tooltip: 'Open notes',
+                      onPressed: onOpenNotes,
+                      child: const Icon(Icons.note_alt_outlined),
+                    ),
+                  );
+                },
+              ),
+          ],
+        ),
       ),
     );
   }

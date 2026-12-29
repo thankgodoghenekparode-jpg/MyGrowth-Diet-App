@@ -77,6 +77,7 @@ class _MyGrowthAppState extends ConsumerState<MyGrowthApp>
         GlobalCupertinoLocalizations.delegate,
       ],
       builder: (context, child) => AppChrome(
+        onOpenNotes: () => router.go('/reflections'),
         child: MediaQuery.withClampedTextScaling(
           minScaleFactor: 0.9,
           maxScaleFactor: 1.3,
