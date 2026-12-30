@@ -89,8 +89,8 @@ router.get('/categories', asyncHandler(async (req, res) => {
   res.json({ data: categories });
 }));
 
-/** POST /webhook — Monnify webhook for giving transactions */
-router.post('/webhook', asyncHandler(async (req, res) => {
+/** Handles a verified Monnify transaction-completion webhook for giving. */
+export async function processGivingWebhook(req) {
   if (!configured()) throw errors.internal('Giving payments are not configured', 'PAYMENT_NOT_CONFIGURED');
   const signature = req.get('monnify-signature');
   const isSandbox = new URL(config.monnify.baseUrl).hostname === 'sandbox.monnify.com';
@@ -132,6 +132,11 @@ router.post('/webhook', asyncHandler(async (req, res) => {
       }
     }
   }
+}
+
+/** POST /webhook — Monnify webhook for giving transactions */
+router.post('/webhook', asyncHandler(async (req, res) => {
+  await processGivingWebhook(req);
   res.sendStatus(200);
 }));
 

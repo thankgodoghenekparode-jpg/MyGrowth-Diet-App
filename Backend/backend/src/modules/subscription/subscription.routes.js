@@ -211,7 +211,7 @@ router.post('/verify/:reference', requireAuth, requireApprovedMember, asyncHandl
 // Monnify sandbox callbacks are documented without a signature. Ignore any
 // signature header in sandbox; successful payments are still verified directly
 // with Monnify before access is granted. Live callbacks must be signed.
-router.post('/webhook', asyncHandler(async (req, res) => {
+export async function processSubscriptionWebhook(req) {
   if (!configured()) throw errors.internal('Subscription payments are not configured yet', 'PAYMENT_NOT_CONFIGURED');
   const signature = req.get('monnify-signature');
   const isSandbox = new URL(config.monnify.baseUrl).hostname === 'sandbox.monnify.com';
@@ -230,6 +230,10 @@ router.post('/webhook', asyncHandler(async (req, res) => {
     const payment = await prisma.subscriptionPayment.findUnique({ where: { paymentReference: reference } });
     if (payment?.status === 'PENDING') await verifyAndApply(payment);
   }
+}
+
+router.post('/webhook', asyncHandler(async (req, res) => {
+  await processSubscriptionWebhook(req);
   res.sendStatus(200);
 }));
 

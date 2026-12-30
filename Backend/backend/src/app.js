@@ -33,6 +33,7 @@ import cronRoutes, { healthHandler } from './modules/cron/cron.routes.js';
 import { partnershipsRouter } from './modules/partnerships/partnerships.routes.js';
 import subscriptionRoutes from './modules/subscription/subscription.routes.js';
 import givingRoutes from './modules/giving/giving.routes.js';
+import monnifyWebhookRoutes from './modules/monnifyWebhook.routes.js';
 import eventsRoutes from './modules/events/events.routes.js';
 import liveServicesRoutes from './modules/liveServices/liveServices.routes.js';
 
@@ -152,6 +153,9 @@ export function createApp() {
   // service images and prayer requests expose only their public operations;
   // each router authenticates member/admin actions internally.
   app.use('/api/v1/giving', givingRoutes);
+  // Monnify exposes one transaction-completion URL. This shared route dispatches
+  // successful events to the subscription and giving processors by reference.
+  app.use('/api/v1/monnify/webhook', monnifyWebhookRoutes);
   app.use('/api/v1/events', eventsRoutes);
   app.use('/api/v1/live-services', liveServicesRoutes);
 
