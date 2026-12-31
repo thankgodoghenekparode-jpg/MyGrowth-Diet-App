@@ -438,13 +438,18 @@ class DailyDietSection {
 
   bool get isCompleted => completion?.isCompleted ?? false;
 
-  String get displayLabel => key == 'bible_study'
+  bool get _isBibleStudySection =>
+      key.trim().toLowerCase().replaceAll('-', '_') == 'bible_study' ||
+      RegExp(r'^bible study(?: topics?)?$')
+          .hasMatch(label.trim().toLowerCase());
+
+  String get displayLabel => _isBibleStudySection
       ? 'Bible Study Teaching Note'
       : key == 'declarations'
       ? 'Monthly Affirmation'
       : label;
 
-  String? get displayDescription => key == 'bible_study'
+  String? get displayDescription => _isBibleStudySection
       ? 'This Month\'s Bible Study Teaching Note.'
       : key == 'declarations'
       ? 'This month\'s affirmation to read and speak out loud.'
