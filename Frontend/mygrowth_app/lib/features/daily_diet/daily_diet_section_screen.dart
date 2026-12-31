@@ -387,13 +387,12 @@ class _IntroCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
             AppCard(
               color: AppColors.surfaceMuted,
-              child: BibleReferenceText(
-                text: introBody,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  fontSize: section.key == 'bible_study' ? 15 : null,
-                  height: section.key == 'bible_study' ? 1.75 : 1.6,
-                ),
-              ),
+              child: section.key == 'bible_study'
+                  ? _BibleStudyArticle(text: introBody)
+                  : BibleReferenceText(
+                      text: introBody,
+                      style: theme.textTheme.bodyMedium?.copyWith(height: 1.6),
+                    ),
             ),
           ],
           if (content?.externalUrl != null) ...[
@@ -406,7 +405,146 @@ class _IntroCard extends StatelessWidget {
   }
 }
 
-/// A "copy the link" control — the app has no in-app browser.
+/// Gives the long Bible study write-up readable paragraph, heading and list
+/// spacing while keeping scripture references linked to the Bible reader.
+class _BibleStudyArticle extends StatelessWidget {
+  const _BibleStudyArticle({required this.text});
+
+  final String text;
+
+  bool _isHeading(String value) {
+    final letters = value.replaceAll(RegExp(r'[^A-Za-z]'), '');
+    return value.length <= 90 &&
+        letters.length >= 3 &&
+        letters == letters.toUpperCase();
+  }
+
+  bool _isScriptureReference(String value) =>
+      value.length <= 72 &&
+      RegExp(r'\d').hasMatch(value) &&
+      RegExp(
+        r"^(?:(?:1|2|3)\s+)?[A-Za-z]+(?:\s+[A-Za-z]+)*\s+\d+(?::[\d,–-]+)?(?:\s*;\s*(?:(?:1|2|3)\s+)?[A-Za-z]+(?:\s+[A-Za-z]+)*\s+\d+(?::[\d,–-]+)?)*$",
+      ).hasMatch(value);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final bodyStyle = theme.textTheme.bodyMedium?.copyWith(
+      height: 1.7,
+      color: AppColors.inkSecondary,
+    );
+    final lines = text
+        .replaceAll('\r\n', '\n')
+        .replaceAll('\r', '\n')
+        .split('\n');
+    final blocks = <Widget>[];
+
+    for (final rawLine in lines) {
+      final line = rawLine.trim();
+      if (line.isEmpty) {
+        blocks.add(const SizedBox(height: AppSpacing.xs));
+        continue;
+      }
+
+      if (_isHeading(line)) {
+        blocks.add(
+          Padding(
+            padding: const EdgeInsets.only(
+              top: AppSpacing.sm,
+              bottom: AppSpacing.xs,
+            ),
+            child: Text(
+              line,
+              style: theme.textTheme.titleSmall?.copyWith(
+                height: 1.35,
+                color: AppColors.brandText,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.25,
+              ),
+            ),
+          ),
+        );
+        continue;
+      }
+
+      if (_isScriptureReference(line)) {
+        blocks.add(
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+            child: BibleReferenceText(
+              text: line,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                height: 1.5,
+                color: AppColors.goldText,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        );
+        continue;
+      }
+
+      final bullet = RegExp(r'^[•●▪]\s*').firstMatch(line);
+      if (bullet != null) {
+        blocks.add(
+          Padding(
+            padding: const EdgeInsets.only(
+              bottom: AppSpacing.sm,
+              left: AppSpacing.xs,
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(
+                    top: 8,
+                    right: AppSpacing.sm,
+                  ),
+                  child: Icon(
+                    Icons.circle,
+                    size: 6,
+                    color: AppColors.iconAccent,
+                  ),
+                ),
+                Expanded(
+                  child: BibleReferenceText(
+                    text: line.substring(bullet.end).trim(),
+                    style: bodyStyle,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+        continue;
+      }
+
+      final isLabel = line.length <= 40 && line.endsWith(':');
+      final isNumberedPoint =
+          RegExp(r'^\d+\.\s+').hasMatch(line) && line.length <= 110;
+      blocks.add(
+        Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+          child: BibleReferenceText(
+            text: line,
+            style: (isLabel || isNumberedPoint)
+                ? bodyStyle?.copyWith(
+                    color: AppColors.ink,
+                    fontWeight: FontWeight.w700,
+                  )
+                : bodyStyle,
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: blocks,
+    );
+  }
+}
+
 class _LinkButton extends StatelessWidget {
   const _LinkButton({required this.url});
 
