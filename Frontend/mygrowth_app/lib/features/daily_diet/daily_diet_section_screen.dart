@@ -79,7 +79,7 @@ class DailyDietSectionScreen extends ConsumerWidget {
   String _titleFor(DailyDietBundle? bundle) {
     if (bundle == null) return 'Daily Diet';
     for (final s in bundle.sections) {
-      if (s.id == sectionId) return s.label;
+      if (s.id == sectionId) return s.displayLabel;
     }
     return 'Daily Diet';
   }
