@@ -402,7 +402,11 @@ class _DayContent extends StatelessWidget {
             children: [
               for (var i = 0; i < sections.length; i++) ...[
                 if (i > 0) const Divider(height: 1),
-                _SectionTile(section: sections[i], dateISO: dateISO),
+                _SectionTile(
+                  section: sections[i],
+                  dateISO: dateISO,
+                  monthlyAffirmation: bundle.monthlyPlan?.monthlyConfession,
+                ),
               ],
             ],
           ),
@@ -513,10 +517,15 @@ class _MonthlyCard extends StatelessWidget {
 
 /// One section row: icon, label, what was published and the tick-off.
 class _SectionTile extends ConsumerStatefulWidget {
-  const _SectionTile({required this.section, required this.dateISO});
+  const _SectionTile({
+    required this.section,
+    required this.dateISO,
+    this.monthlyAffirmation,
+  });
 
   final DailyDietSection section;
   final String dateISO;
+  final String? monthlyAffirmation;
 
   @override
   ConsumerState<_SectionTile> createState() => _SectionTileState();
@@ -580,6 +589,11 @@ class _SectionTileState extends ConsumerState<_SectionTile> {
     final theme = Theme.of(context);
     final done = section.isCompleted;
     final tint = dailyDietTint(section.key);
+    final publishedMonthlyAffirmation = widget.monthlyAffirmation?.trim();
+    final preview = section.key == 'declarations' &&
+            publishedMonthlyAffirmation?.isNotEmpty == true
+        ? publishedMonthlyAffirmation!
+        : section.preview;
 
     return InkWell(
       borderRadius: BorderRadius.circular(10),
@@ -617,7 +631,7 @@ class _SectionTileState extends ConsumerState<_SectionTile> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    section.preview,
+                    preview,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.bodySmall?.copyWith(
@@ -637,7 +651,9 @@ class _SectionTileState extends ConsumerState<_SectionTile> {
                       ),
                       if (section.content != null)
                         StatusBadge(
-                          label: section.content!.scope.label,
+                          label: section.key == 'declarations'
+                              ? 'This month'
+                              : section.content!.scope.label,
                           tone: AppBadgeTone.info,
                           small: true,
                         ),

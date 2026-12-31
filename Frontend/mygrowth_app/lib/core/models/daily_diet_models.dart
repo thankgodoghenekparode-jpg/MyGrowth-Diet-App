@@ -441,17 +441,28 @@ class DailyDietSection {
   String get displayLabel => key == 'bible_study'
       ? 'Bible Study Teaching Note'
       : key == 'declarations'
-      ? 'Daily Affirmation'
+      ? 'Monthly Affirmation'
       : label;
 
   String? get displayDescription => key == 'bible_study'
       ? 'This Month\'s Bible Study Teaching Note.'
+      : key == 'declarations'
+      ? 'This month\'s affirmation to read and speak out loud.'
       : description;
 
   /// A one-line summary shown on the hub tile.
   String get preview {
-    if (key == 'declarations' && dayContent?.body?.trim().isNotEmpty == true) {
-      return dayContent!.body!;
+    if (key == 'declarations') {
+      final monthlyContent = monthContent ??
+          (content?.scope == DailyDietScope.month ? content : null);
+      final monthlyDeclaration = monthlyContent?.declarations.isNotEmpty == true
+          ? monthlyContent!.declarations.first.trim()
+          : monthlyContent?.body?.trim();
+      if (monthlyDeclaration?.isNotEmpty == true &&
+          monthlyDeclaration != monthlyContent?.title) {
+        return monthlyDeclaration!;
+      }
+      return 'Read this month\'s affirmation';
     }
     if (key == 'proverbs_reading' && content != null) {
       final date = DateTime.tryParse(content!.date);

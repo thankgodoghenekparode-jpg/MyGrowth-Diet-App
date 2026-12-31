@@ -1514,7 +1514,7 @@ const _detailTextFields = <String, List<({String key, String label})>>{
 const _detailLinesFields = <String, List<({String key, String label})>>{
   'bible_study': [(key: 'teachings', label: 'Teachings (one per line)')],
   'declarations': [
-    (key: 'declarations', label: 'Daily affirmation (one per line)'),
+    (key: 'declarations', label: 'Monthly affirmation (one per line)'),
   ],
   'audio_message': [(key: 'messages', label: 'Audio messages (one per line)')],
   'report': [(key: 'questions', label: 'Report questions (one per line)')],

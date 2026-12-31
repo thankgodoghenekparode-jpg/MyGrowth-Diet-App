@@ -234,7 +234,7 @@ class _SectionBodyState extends ConsumerState<_SectionBody> {
           : const EdgeInsets.all(AppSpacing.xl),
       children: [
         if (section.behaviour != DailyDietBehaviour.partner) ...[
-          _IntroCard(section: section, bundle: bundle),
+          _IntroCard(section: section),
           const SizedBox(height: AppSpacing.md),
         ],
         switch (section.behaviour) {
@@ -283,29 +283,16 @@ class _SectionBodyState extends ConsumerState<_SectionBody> {
 
 /// The section title, its scope and whatever the administrator wrote.
 class _IntroCard extends StatelessWidget {
-  const _IntroCard({required this.section, required this.bundle});
+  const _IntroCard({required this.section});
 
   final DailyDietSection section;
-  final DailyDietBundle bundle;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final content = section.content;
     final isDeclarations = section.key == 'declarations';
-    final dayDeclarations =
-        section.dayContent?.declarations ?? const <String>[];
-    final dayBody = section.dayContent?.hasBody == true
-        ? section.dayContent!.body
-        : null;
-    final dailyDeclaration =
-        (dayDeclarations.isNotEmpty
-                ? dayDeclarations.first
-                : dayBody ?? bundle.programme?.dailyAffirmation)
-            ?.trim();
-    final introBody = isDeclarations
-        ? (dailyDeclaration?.isNotEmpty == true ? dailyDeclaration : null)
-        : content?.hasBody == true
+    final introBody = !isDeclarations && content?.hasBody == true
         ? content!.body
         : null;
 
@@ -340,14 +327,7 @@ class _IntroCard extends StatelessWidget {
                         color: AppColors.ink,
                       ),
                     ),
-                    if (isDeclarations)
-                      Text(
-                        'Daily Affirmation',
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: AppColors.inkMuted,
-                        ),
-                      )
-                    else if (content != null)
+                    if (!isDeclarations && content != null)
                       Text(
                         '${content.scope.label} • ${content.title}',
                         style: theme.textTheme.labelSmall?.copyWith(
@@ -372,14 +352,13 @@ class _IntroCard extends StatelessWidget {
                       section.key != 'audio_message'))) ...[
             const SizedBox(height: AppSpacing.sm),
             Text(
-              isDeclarations
-                  ? 'Daily Affirmation'
-                  : switch (section.key) {
-                      'bible_study' => 'Study Content',
-                      'literature_reading' => 'Reading content',
-                      'scripture_reading' => 'Reading guidance',
-                      _ => 'Content',
-                    },
+              switch (section.key) {
+                'declarations' => 'Monthly Affirmation',
+                'bible_study' => 'Study Content',
+                'literature_reading' => 'Reading content',
+                'scripture_reading' => 'Reading guidance',
+                _ => 'Content',
+              },
               style: theme.textTheme.labelLarge?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
@@ -703,9 +682,9 @@ class _TextBlock extends StatelessWidget {
         if (declarations.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.md),
           SectionHeader(
-            title: 'Declarations of the month',
+            title: 'Monthly Affirmation',
             icon: Icons.record_voice_over_rounded,
-            subtitle: '${declarations.length} declaration(s)',
+            subtitle: 'For this month',
           ),
           AppCard(
             child: Column(

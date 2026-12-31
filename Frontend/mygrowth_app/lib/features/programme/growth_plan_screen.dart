@@ -215,8 +215,8 @@ const _programReviewItems = <_ProgramReviewItem>[
     route: '/devotion',
   ),
   _ProgramReviewItem(
-    title: 'Daily Affirmation in Today’s Diet',
-    subtitle: 'Open today’s affirmation with the daily checklist',
+    title: 'Monthly Affirmation',
+    subtitle: 'Read this month’s affirmation',
     icon: Icons.format_quote_outlined,
     route: '/diet?section=declarations',
   ),
